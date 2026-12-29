@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Полоска загрузки: от сиреневого к голубому, без подложки -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/progress">
+        <scale android:scaleWidth="100%">
+            <shape android:shape="rectangle">
+                <corners android:radius="2dp" />
+                <gradient android:angle="0" android:startColor="@color/look_lilac" android:endColor="@color/look_sky" />
+            </shape>
+        </scale>
+    </item>
+</layer-list>

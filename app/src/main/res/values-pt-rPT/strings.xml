@@ -52,7 +52,6 @@
     <string name="downloads_notifications_description">Notificações sobre o estado das transferências</string>
     <string name="auto_check_for_updates">Procurar atualizações automaticamente</string>
     <string name="update">Atualizar</string>
-    <string name="web_browser_optimized_for_tvs">Navegador web otimizado para televisores</string>
     <string name="warning">Aviso</string>
     <string name="err_webview_can_not_link">Não é possível ligar ao componente WebView. Experimente instalar primeiro o Android System WebView.</string>
     <string name="open_a_new_tab_here">Abrir um novo separador aqui</string>
@@ -81,7 +80,6 @@
     <string name="incognito_mode">Modo de navegação anónima</string>
     <string name="incognito_mode_hint">Agora pode navegar de forma privada e as outras pessoas que utilizam este dispositivo não verão a sua atividade. O TV Bro não guardará o seu histórico de navegação, os cookies e dados de sites, nem as informações introduzidas em formulários.\n\nNo entanto, as transferências e os marcadores serão guardados. A sua atividade pode continuar visível para os sites que visita, para a sua organização ou para o seu fornecedor de serviços de internet.</string>
     <string name="don_t_show_again">Não mostrar novamente</string>
-    <string name="why_icon_changed">Porque é que o ícone mudou?</string>
     <string name="block_popups">Bloqueio de pop-ups</string>
     <string name="block_popups_s">Bloqueio de pop-ups (%s)</string>
     <string name="popup_dialog_blocked">Caixa de diálogo pop-up bloqueada</string>
@@ -340,7 +338,6 @@
     <string name="filter_other">Outros</string>
     <string name="open">Abrir</string>
     <string name="copy_link">Copiar ligação</string>
-    <string name="show_in_all_downloads">Mostrar em todas as transferências</string>
     <string name="download_again">Transferir novamente</string>
     <string name="pause">Pausa</string>
     <string name="play">Reproduzir</string>

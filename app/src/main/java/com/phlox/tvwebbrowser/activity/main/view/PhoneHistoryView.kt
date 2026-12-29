@@ -245,7 +245,7 @@ class PhoneHistoryView @JvmOverloads constructor(
             return HeaderViewHolder(vb.root, vb.tvTitle, ::headerTitle)
         }
 
-        override fun onCreateItemViewHolder(parent: ViewGroup): RecyclerView.ViewHolder =
+        override fun onCreateItemViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
             Holder(ViewPhoneHistoryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
         override fun onBindItem(holder: RecyclerView.ViewHolder, item: HistoryItem, payloads: List<Any>) =

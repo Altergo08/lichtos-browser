@@ -5,9 +5,11 @@
 
   <ImageView
       style="@style/Widget.TVBro.MenuIcon"
-      android:id="@+id/ivIcon" />
+      android:id="@+id/ivIcon"
+        android:duplicateParentState="true" />
 
   <TextView
       style="@style/Widget.TVBro.Text.MenuItem.Row"
-      android:id="@+id/tvLabel" />
+      android:id="@+id/tvLabel"
+        android:duplicateParentState="true" />
 </LinearLayout>

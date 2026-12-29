@@ -17,8 +17,8 @@ enum class Shortcut(
     val action: BrowserAction, val titleResId: Int, val prefsKey: String, vararg val defaultBindings: KeyBinding
 ) {
     //no Alt+arrows: the D-pad keys are reserved for the navigation (NavigationReservedShortcutKeyCodes)
-    //a short BACK opens and closes the bar
-    NAVIGATE_BACK(BrowserAction.NAVIGATE_BACK, R.string.navigate_back, "shortcut_nav_back", KeyBinding.LONG_BACK),
+    //короткое «Назад» и так возвращает на прошлую страницу (BackStep), долгое открывает панель (MENU)
+    NAVIGATE_BACK(BrowserAction.NAVIGATE_BACK, R.string.navigate_back, "shortcut_nav_back"),
     NAVIGATE_FORWARD(BrowserAction.NAVIGATE_FORWARD,
         R.string.navigate_forward, "shortcut_nav_forward", KeyBinding(KeyEvent.KEYCODE_FORWARD)),
     NAVIGATE_HOME(BrowserAction.NAVIGATE_HOME, R.string.navigate_home, "shortcut_nav_home",
@@ -63,6 +63,7 @@ enum class Shortcut(
     DOWNLOADS(BrowserAction.DOWNLOADS, R.string.downloads, "shortcut_downloads"),
     INCOGNITO(BrowserAction.INCOGNITO, R.string.incognito_mode, "shortcut_incognito"),
     SETTINGS(BrowserAction.SETTINGS, R.string.settings, "shortcut_settings"),
+    MENU(BrowserAction.MENU, R.string.menu, "shortcut_menu", KeyBinding.LONG_BACK),
     CLOSE_APP(BrowserAction.CLOSE_APP, R.string.close_application, "shortcut_close_app");
 
     /**
@@ -71,7 +72,7 @@ enum class Shortcut(
      */
     val closedByBack: Boolean get() = this == VOICE_SEARCH || this == FIND_IN_PAGE || this == CLEAR_BROWSING_DATA ||
             this == BOOKMARK_PAGE || this == BOOKMARKS || this == HISTORY || this == DOWNLOADS || this == INCOGNITO ||
-            this == SETTINGS
+            this == SETTINGS || this == MENU
 
     companion object {
         /** The most keys an action keeps: a new one drops the oldest */

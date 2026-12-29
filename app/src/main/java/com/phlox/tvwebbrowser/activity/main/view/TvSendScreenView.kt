@@ -37,7 +37,10 @@ class TvSendScreenView @JvmOverloads constructor(
         fun onClosed()
     }
 
-    private val vb: ViewTvSendScreenBinding
+    //создаётся при первом открытии: окно браузера появляется быстрее
+    private val vb by lazy(LazyThreadSafetyMode.NONE) {
+        ViewTvSendScreenBinding.inflate(LayoutInflater.from(context), this).also { setUp(it) }
+    }
     private lateinit var scope: CoroutineScope
     private lateinit var callback: Callback
     private var jobs = emptyList<Job>()
@@ -55,7 +58,9 @@ class TvSendScreenView @JvmOverloads constructor(
         //clicks and the cursor do not reach the page under it
         isClickable = true
         setBackgroundColor(context.themeColor(R.attr.tbColorDsSurface))
-        vb = ViewTvSendScreenBinding.inflate(LayoutInflater.from(context), this)
+    }
+
+    private fun setUp(vb: ViewTvSendScreenBinding) {
         vb.ibBack.setOnClickListener { hide() }
         vb.llNewLink.setOnClickListener { callback.newLink() }
     }

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Файл, который качается: сколько уже есть, пауза и отмена -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="99dp"
+    android:layout_marginBottom="6dp"
+    android:clipChildren="false">
+
+  <LinearLayout
+      android:id="@+id/llMain"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:background="@drawable/look_active_bg"
+      android:clickable="true"
+      android:focusable="true"
+      android:longClickable="true"
+      android:nextFocusRight="@+id/ibFirst"
+      android:orientation="vertical"
+      android:paddingStart="17dp"
+      android:paddingTop="16dp"
+      android:paddingEnd="17dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:duplicateParentState="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingEnd="106dp">
+
+      <ImageView
+          android:id="@+id/ivIcon"
+          android:layout_width="38dp"
+          android:layout_height="38dp"
+          android:background="@drawable/look_kind_bg"
+          android:importantForAccessibility="no"
+          android:padding="8.5dp"
+          app:tint="@color/look_focus_ink" />
+
+      <LinearLayout
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="11dp"
+          android:layout_weight="1"
+          android:duplicateParentState="true"
+          android:orientation="vertical">
+
+        <TextView
+            style="@style/Widget.TVBro.Text.LookRowTitle"
+            android:id="@+id/tvTitle"
+            android:ellipsize="middle"
+            tools:text="Ёлка.jpg" />
+
+        <TextView
+            style="@style/Widget.TVBro.Text.LookRowNote"
+            android:id="@+id/tvCaption"
+            android:singleLine="true"
+            tools:text="2,4 МБ" />
+      </LinearLayout>
+    </LinearLayout>
+
+    <com.phlox.tvwebbrowser.activity.main.view.library.WaveProgressBar
+        android:id="@+id/pbProgress"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:layout_marginTop="14dp"
+        android:duplicateParentState="true"
+        android:max="1000" />
+  </LinearLayout>
+
+  <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="42dp"
+      android:layout_gravity="end"
+      android:layout_marginTop="14dp"
+      android:layout_marginEnd="17dp"
+      android:clipChildren="false"
+      android:orientation="horizontal">
+
+    <ImageButton
+        style="@style/Widget.TVBro.ActiveButton"
+        android:id="@+id/ibFirst"
+        android:nextFocusLeft="@id/llMain"
+        tools:ignore="ContentDescription" />
+
+    <ImageButton
+        style="@style/Widget.TVBro.ActiveButton"
+        android:id="@+id/ibSecond"
+        android:layout_marginStart="13dp"
+        android:nextFocusLeft="@id/ibFirst"
+        tools:ignore="ContentDescription" />
+  </LinearLayout>
+</FrameLayout>

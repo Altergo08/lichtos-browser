@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Большая кнопка меню -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_marginStart="6dp"
+    android:layout_weight="1"
+    android:background="@drawable/look_big_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical">
+
+  <ImageView
+      android:id="@+id/ivIcon"
+      android:layout_width="21dp"
+      android:layout_height="21dp"
+      android:duplicateParentState="true"
+      android:importantForAccessibility="no"
+      app:tint="@color/look_icon"
+      tools:src="@drawable/ic_new_tab" />
+
+  <TextView
+      android:id="@+id/tvCount"
+      android:layout_width="21dp"
+      android:layout_height="21dp"
+      android:background="@drawable/look_count_bg"
+      android:duplicateParentState="true"
+      android:fontFamily="sans-serif-medium"
+      android:gravity="center"
+      android:includeFontPadding="false"
+      android:textColor="@color/look_icon"
+      android:textSize="11sp"
+      android:visibility="gone" />
+
+  <TextView
+      android:id="@+id/tvLabel"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="5dp"
+      android:duplicateParentState="true"
+      android:fontFamily="sans-serif-medium"
+      android:includeFontPadding="false"
+      android:singleLine="true"
+      android:textColor="@color/look_ink"
+      android:textSize="12sp"
+      tools:text="Новая вкладка" />
+</LinearLayout>

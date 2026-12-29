@@ -20,7 +20,7 @@ import com.phlox.tvwebbrowser.data.FavoritesRepository.Companion.ROOT
 /** The ways to import a file are explained in their captions */
 private const val IMPORT_CHOICE_CAPTION_LINES = 4
 
-/** The views of a row of the bookmarks screens (the TV panel, the phone screen) */
+/** The views of a row of the bookmarks screens (the TV and the phone screens) */
 class BookmarkRowViews(val icon: ImageView, val title: TextView, val caption: TextView, val end: ImageView, val options: View)
 
 /**
@@ -68,7 +68,7 @@ fun bindBookmarkRow(row: Row, views: BookmarkRowViews, iconTint: ColorStateList,
             setTexts(title, row.folderTitle?.let { context.getString(R.string.folder_and_host, it, host) } ?: host)
             setEnd(0)
             setOptions(true, title)
-            setIcon(R.drawable.ic_not_available)
+            setIcon(R.drawable.ic_globe)
             if (url.isNotEmpty() && url != Config.HOME_PAGE_URL) loadFavicon(url)
         }
         is Row.Target -> {

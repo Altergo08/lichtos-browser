@@ -3,6 +3,7 @@ package com.phlox.tvwebbrowser
 import android.view.ContextThemeWrapper
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import com.phlox.tvwebbrowser.activity.main.view.PlayerPanelView
 import com.phlox.tvwebbrowser.activity.main.view.PlayerScreenView
@@ -19,6 +20,11 @@ import org.robolectric.annotation.Config
 /** The overlays of the players over a video take the dark tokens in both themes (ThemeOverlay.TVBro.Video) */
 @RunWith(RobolectricTestRunner::class)
 class VideoThemeTest {
+    init {
+        //браузер сам по себе тёмный, а здесь тему выбирает каждая проверка
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+    }
+
     private val activity: AppCompatActivity = Robolectric.buildActivity(AppCompatActivity::class.java)
         .also { it.get().setTheme(R.style.AppTheme) }
         .setup().get()
@@ -29,16 +35,16 @@ class VideoThemeTest {
     @Test
     fun theLightThemeGetsTheDarkTokensOverVideo() {
         assertNotEquals(color(R.color.ds_dark_menu), activity.themeColor(R.attr.tbColorDsMenu))
-        assertEquals(0xFF2F2F2F.toInt(), video.themeColor(R.attr.tbColorDsMenu))
-        assertEquals(0xFF1B1B1B.toInt(), video.themeColor(R.attr.tbColorDsSurface))
-        assertEquals(0xFF323940.toInt(), video.themeColor(R.attr.tbColorDsControl))
-        assertEquals(0xFF003E4F.toInt(), video.themeColor(R.attr.tbColorDsControlFocused))
-        assertEquals(0xFFF8F9FA.toInt(), video.themeColor(R.attr.tbColorDsInk))
-        assertEquals(0xFFBBBBBB.toInt(), video.themeColor(R.attr.tbColorDsInkFaint))
-        assertEquals(0xFFFDFDFD.toInt(), video.themeColor(R.attr.tbColorDsIcon))
+        assertEquals(0xFF181428.toInt(), video.themeColor(R.attr.tbColorDsMenu))
+        assertEquals(0xFF181428.toInt(), video.themeColor(R.attr.tbColorDsSurface))
+        assertEquals(0x14FFFFFF, video.themeColor(R.attr.tbColorDsControl))
+        assertEquals(0xFFE9E2FF.toInt(), video.themeColor(R.attr.tbColorDsControlFocused))
+        assertEquals(0xFFFFFFFF.toInt(), video.themeColor(R.attr.tbColorDsInk))
+        assertEquals(0xFF9AA3BD.toInt(), video.themeColor(R.attr.tbColorDsInkFaint))
+        assertEquals(0xFFE9E4F6.toInt(), video.themeColor(R.attr.tbColorDsIcon))
         //the tokens that are the same in both themes come from the activity theme
-        assertEquals(0xFF5FACFF.toInt(), video.themeColor(R.attr.tbColorDsSelected))
-        assertEquals(0xFFA5D0FF.toInt(), video.themeColor(R.attr.tbColorDsFocus))
+        assertEquals(0xFF8F7BFF.toInt(), video.themeColor(R.attr.tbColorDsSelected))
+        assertEquals(0xFFC9B8FF.toInt(), video.themeColor(R.attr.tbColorDsFocus))
     }
 
     @Test

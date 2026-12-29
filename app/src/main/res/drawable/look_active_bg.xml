@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Файл, который сейчас качается -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list android:paddingMode="stack">
+            <item android:left="-59dp" android:top="-59dp" android:right="-59dp" android:bottom="-59dp" android:drawable="@drawable/ds_glow_card" />
+            <item><shape android:shape="rectangle"><corners android:radius="23dp" /><solid android:color="@color/look_focus" /></shape></item>
+        </layer-list>
+    </item>
+    <item android:state_hovered="true">
+        <layer-list android:paddingMode="stack">
+            <item android:left="-59dp" android:top="-59dp" android:right="-59dp" android:bottom="-59dp" android:drawable="@drawable/ds_glow_card" />
+            <item><shape android:shape="rectangle"><corners android:radius="23dp" /><solid android:color="@color/look_focus" /></shape></item>
+        </layer-list>
+    </item>
+    <item><shape android:shape="rectangle"><corners android:radius="23dp" /><solid android:color="@color/look_selected" /></shape></item>
+</selector>

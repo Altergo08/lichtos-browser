@@ -20,6 +20,10 @@ interface TabEngineEvents {
     fun shouldOverrideUrlLoading(url: String): Boolean
     fun onPageStarted(url: String?)
     fun onPageFinished(url: String?)
+    /** Первый кадр новой страницы уже на экране, старой под ним больше нет */
+    fun onPageVisible(url: String?) {}
+    /** Цвет, который страница просит для панели браузера: "#rrggbb", null или пусто, если не просит */
+    fun onSiteColor(url: String?, color: String?) {}
     fun onPageCertificateError(url: String?)
     fun onBlockedAd(uri: String)
     /**

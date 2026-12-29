@@ -17,7 +17,7 @@ import com.phlox.tvwebbrowser.utils.activemodel.ActiveModelsRepository
 import com.phlox.tvwebbrowser.utils.observable.ObservableList
 
 /**
- * The tab strip of the TV bar: focusing a tab previews it, OK switches to it.
+ * The tab strip of the TV bar: a focused tab shows its picture under it, OK switches to it.
  */
 class TabsView @JvmOverloads constructor(
   context: Context,
@@ -47,16 +47,32 @@ class TabsView @JvmOverloads constructor(
     controller = ActiveModelsRepository.get(BrowserController::class, context)
     adapter.controller = controller
     vb.rvTabs.layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
-    //neighbour tabs share their border
-    val overlap = resources.getDimensionPixelSize(R.dimen.ds_border_hairline)
-    vb.rvTabs.addItemDecoration(object : RecyclerView.ItemDecoration() {
-      override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
-        if (parent.getChildAdapterPosition(view) > 0) outRect.left = -overlap
-      }
-    })
-    vb.btnAdd.setOnClickListener{
-      listener?.onAddNewTabSelected()
+    (vb.rvTabs.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)?.supportsChangeAnimations = false
+    //tabs that scrolled out end at the edges of the strip, the glow of the focused one goes above and below it
+    vb.rvTabs.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+      val out = (60 * resources.displayMetrics.density).toInt()
+      val side = (5 * resources.displayMetrics.density).toInt()
+      v.clipBounds = Rect(-side, -out, v.width + side, v.height + out)
     }
+    vb.btnAdd.setOnClickListener { listener?.onAddNewTabSelected() }
+    vb.btnAllTabs.setOnClickListener { listener?.onAllTabsSelected() }
+    showCount()
+  }
+
+  /** Открывает сетку всех вкладок, она возвращает сюда пульт */
+  val allTabsButton: View get() = vb.btnAllTabs
+  val clock: View get() = vb.tcClock
+
+  /** The number of tabs on the button that opens all of them */
+  private fun showCount() {
+    val count = controller.tabsStates.size
+    vb.tvCount.text = if (count > 99) "99" else count.toString()
+    vb.btnAllTabs.contentDescription = context.getString(R.string.all_tabs)
+  }
+
+  /** The current tab is one piece with the bar under it, so it has its color */
+  fun setBarColor(color: Int) {
+    adapter.barColor = color
   }
 
   override fun onAttachedToWindow() {
@@ -144,7 +160,7 @@ class TabsView @JvmOverloads constructor(
 
   private val listChangeObserver: (ObservableList<BrowserTab>) -> Unit = {
     adapter.onTabListChanged()
-
+    showCount()
     scrollToSeeCurrentTab()
   }
 

@@ -1,182 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-The history on TV, over the whole window: the header (back, the title, the field of the search with
-the number found, Clear all; in the selection mode: leave, the number chosen, Select all and Delete),
-then the history by days.
--->
+<!-- История: разделы слева, справа дни и страницы -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:parentTag="android.widget.LinearLayout"
-    tools:orientation="vertical">
+    tools:parentTag="android.widget.FrameLayout">
 
-  <LinearLayout
-      android:id="@+id/llHeader"
+  <FrameLayout
+      android:id="@+id/flList"
       android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:orientation="horizontal"
-      android:gravity="center_vertical"
-      android:paddingStart="@dimen/ds_space_screen_x"
-      android:paddingEnd="@dimen/ds_space_screen_x"
-      android:paddingTop="@dimen/ds_space_screen_top"
-      android:paddingBottom="@dimen/ds_downloads_screen_header_padding_bottom"
-      android:background="?attr/tbColorDsBgChrome">
+      android:layout_height="match_parent"
+      android:layout_marginTop="@dimen/look_list_top">
 
-    <!-- back, or leave the selection mode -->
-    <ImageButton
-        style="@style/Widget.TVBro.ImageButton.Ds.Standalone"
-        android:id="@+id/ibBack"
-        android:src="@drawable/ic_back"
-        android:contentDescription="@string/back_to_browser" />
+    <com.phlox.tvwebbrowser.widgets.NearestFocusRecyclerView
+        android:id="@+id/rvItems"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="@dimen/look_list_start"
+        android:paddingTop="5dp"
+        android:paddingEnd="@dimen/look_list_end"
+        android:paddingBottom="@dimen/look_list_bottom" />
 
     <TextView
+        style="@style/Widget.TVBro.Text.LookEmpty"
+        android:id="@+id/tvEmpty"
+        android:visibility="gone" />
+  </FrameLayout>
+
+  <com.phlox.tvwebbrowser.activity.main.view.RailView
+      style="@style/Widget.TVBro.Rail"
+      android:id="@+id/vRail" />
+
+  <LinearLayout
+      style="@style/Widget.TVBro.LibraryHeader"
+      android:id="@+id/llHeader">
+
+    <com.phlox.tvwebbrowser.activity.main.view.GradientTextView
+        style="@style/Widget.TVBro.Text.LookTitle"
         android:id="@+id/tvTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/ds_space_gutter"
-        android:textSize="@dimen/ds_text_downloads_title"
-        android:fontFamily="sans-serif-medium"
-        android:textColor="?attr/tbColorDsInk"
-        android:singleLine="true"
         android:text="@string/history" />
 
+    <TextView
+        style="@style/Widget.TVBro.Text.LookNote"
+        android:id="@+id/tvFound"
+        android:visibility="gone" />
+
     <LinearLayout
-        android:id="@+id/llSearch"
-        android:layout_width="@dimen/ds_history_search_width"
-        android:layout_height="@dimen/ds_size_chrome_control"
-        android:layout_marginStart="@dimen/ds_space_gutter"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="@dimen/ds_panel_field_padding"
-        android:paddingEnd="@dimen/ds_bookmarks_search_button_margin"
-        android:background="@drawable/ds_address_field_bg"
-        android:addStatesFromChildren="true">
+        style="@style/Widget.TVBro.LibraryButton"
+        android:id="@+id/llFind">
 
       <ImageView
-          style="@style/Widget.TVBro.MenuIcon"
+          style="@style/Widget.TVBro.LibraryButtonIcon"
           android:src="@drawable/ic_search" />
+
+      <TextView
+          style="@style/Widget.TVBro.LibraryButtonText"
+          android:text="@string/library_find" />
+    </LinearLayout>
+
+    <!-- поле поиска вместо кнопки «Найти» -->
+    <LinearLayout
+        android:id="@+id/llSearch"
+        android:layout_width="300dp"
+        android:layout_height="@dimen/look_library_button"
+        android:layout_marginStart="10dp"
+        android:addStatesFromChildren="true"
+        android:background="@drawable/ds_address_field_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="13dp"
+        android:paddingEnd="4dp"
+        android:visibility="gone">
 
       <EditText
           android:id="@+id/etSearch"
           android:layout_width="0dp"
           android:layout_height="match_parent"
           android:layout_weight="1"
-          android:layout_marginStart="@dimen/ds_panel_title_icon_text"
           android:background="@null"
-          android:textSize="@dimen/ds_text_address"
-          android:textColor="?attr/tbColorDsInk"
-          android:textColorHint="?attr/tbColorDsInkFaint"
           android:hint="@string/search_history"
-          android:singleLine="true"
-          android:inputType="text"
           android:imeOptions="actionSearch"
-          android:importantForAutofill="no" />
+          android:importantForAutofill="no"
+          android:inputType="text"
+          android:singleLine="true"
+          android:textColor="@color/look_ink"
+          android:textColorHint="@color/look_mute"
+          android:textSize="14.5sp" />
 
       <ImageButton
-          style="@style/Widget.TVBro.ImageButton.Ds.Panel"
+          style="@style/Widget.TVBro.LibrarySearchButton"
           android:id="@+id/ibClearSearch"
-          android:src="@drawable/ic_close"
           android:contentDescription="@string/clear_search"
+          android:src="@drawable/ic_close"
           android:visibility="gone" />
 
-      <View
-          style="@style/Widget.TVBro.FieldDivider"
-          android:layout_marginStart="@dimen/ds_bookmarks_search_button_margin"
-          android:layout_marginEnd="@dimen/ds_bookmarks_search_button_margin" />
-
       <ImageButton
-          style="@style/Widget.TVBro.ImageButton.Ds.Panel"
+          style="@style/Widget.TVBro.LibrarySearchButton"
           android:id="@+id/ibVoice"
-          android:src="@drawable/ic_voice_search"
-          android:contentDescription="@string/search_history_by_voice" />
+          android:contentDescription="@string/search_history_by_voice"
+          android:src="@drawable/ic_voice_search" />
     </LinearLayout>
 
-    <TextView
-        style="@style/Widget.TVBro.Text.MenuItem"
-        android:id="@+id/tvFound"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/ds_space_gutter"
-        android:textColor="?attr/tbColorDsInk"
-        android:singleLine="true"
-        android:visibility="gone"
-        tools:text="6 found"
-        tools:visibility="visible" />
-
-    <Space
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
     <LinearLayout
+        style="@style/Widget.TVBro.LibraryButton"
         android:id="@+id/llSelectAll"
-        style="@style/Widget.TVBro.HeaderButton.Ds"
         android:visibility="gone">
 
       <ImageView
-          style="@style/Widget.TVBro.MenuIcon"
-          android:layout_width="@dimen/ds_size_icon_toolbar"
-          android:layout_height="@dimen/ds_size_icon_toolbar"
+          style="@style/Widget.TVBro.LibraryButtonIcon"
           android:src="@drawable/ic_check_box" />
 
       <TextView
-          style="@style/Widget.TVBro.Text.HeaderButton"
+          style="@style/Widget.TVBro.LibraryButtonText"
           android:text="@string/select_all" />
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/llDelete"
-        style="@style/Widget.TVBro.HeaderButton.Ds"
-        android:visibility="gone">
+        style="@style/Widget.TVBro.LibraryButton.Main"
+        android:id="@+id/llErase">
 
       <ImageView
-          style="@style/Widget.TVBro.MenuIcon"
-          android:layout_width="@dimen/ds_size_icon_toolbar"
-          android:layout_height="@dimen/ds_size_icon_toolbar"
+          style="@style/Widget.TVBro.LibraryButtonIcon"
           android:src="@drawable/ic_delete" />
 
       <TextView
-          style="@style/Widget.TVBro.Text.HeaderButton"
-          android:text="@string/delete" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/llClearAll"
-        style="@style/Widget.TVBro.HeaderButton.Ds">
-
-      <ImageView
-          style="@style/Widget.TVBro.MenuIcon"
-          android:layout_width="@dimen/ds_size_icon_toolbar"
-          android:layout_height="@dimen/ds_size_icon_toolbar"
-          android:src="@drawable/ic_clear_all" />
-
-      <TextView
-          style="@style/Widget.TVBro.Text.HeaderButton"
-          android:text="@string/clear_all" />
+          style="@style/Widget.TVBro.LibraryButtonText"
+          android:id="@+id/tvErase"
+          android:text="@string/history_erase" />
     </LinearLayout>
   </LinearLayout>
-
-  <View style="@style/Widget.TVBro.MenuSeparator" />
-
-  <FrameLayout
-      android:layout_width="match_parent"
-      android:layout_height="0dp"
-      android:layout_weight="1">
-
-    <com.phlox.tvwebbrowser.widgets.NearestFocusRecyclerView
-        android:id="@+id/rvItems"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scrollbars="vertical" />
-
-    <TextView
-        style="@style/Widget.TVBro.Text.MenuItem"
-        android:id="@+id/tvEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="@dimen/ds_bookmarks_empty_padding"
-        android:gravity="center"
-        android:textColor="?attr/tbColorDsInk"
-        android:visibility="gone"
-        tools:text="@string/no_history_yet" />
-  </FrameLayout>
 </merge>

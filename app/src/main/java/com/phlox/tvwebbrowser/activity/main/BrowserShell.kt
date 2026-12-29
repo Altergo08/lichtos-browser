@@ -1,6 +1,7 @@
 package com.phlox.tvwebbrowser.activity.main
 
 import android.view.KeyEvent
+import com.phlox.tvwebbrowser.activity.main.view.PopupMenuView
 import com.phlox.tvwebbrowser.webengine.DownloadRequest
 import com.phlox.tvwebbrowser.webengine.MediaCommand
 import android.view.View
@@ -100,6 +101,13 @@ interface BrowserShell {
     /** Shows that the app is busy (loading the tabs, leaving the incognito mode) */
     fun showBusy(busy: Boolean)
 
+    /**
+     * The browser opens on the home page and its links are read; the tabs and the web engine are not loaded yet.
+     * Returns when the page is drawn.
+     * @return false if the shell has no home page of its own to show meanwhile
+     */
+    suspend fun showHomePageBeforeTabs(): Boolean = false
+
     /** The saved tabs are loaded and the start tab is shown */
     fun onTabsLoaded()
 
@@ -163,6 +171,12 @@ interface BrowserShell {
         baseUri: String?, linkUri: String?, srcUri: String?,
         title: String?, altText: String?, textContent: String?, x: Int, y: Int
     )
+
+    /**
+     * Shows the menu of a link or of the page at a point of the [tabsContainer]
+     * @return false when the shell has no menu of its own
+     */
+    fun showLinkMenu(items: List<PopupMenuView.Item>, x: Int, y: Int): Boolean = false
 
     /**
      * What the shells get from the activity.

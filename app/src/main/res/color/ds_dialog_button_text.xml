@@ -2,5 +2,7 @@
 <!-- The text of the buttons of dialogs: ink, faded when the button is disabled -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false" android:color="?attr/tbColorDsInk" android:alpha="0.38" />
+    <item android:state_focused="true" android:color="@color/look_focus_ink" />
+    <item android:state_hovered="true" android:color="@color/look_focus_ink" />
     <item android:color="?attr/tbColorDsInk" />
 </selector>

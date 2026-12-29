@@ -1,148 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-All downloads on TV, over the whole window: the header (back, the title, the filters by the kind of the
-file, Open folder with the free space, Clear all), then the downloads in progress and the others by days.
--->
+<!-- Загрузки: разделы слева, справа что качается и что скачано -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:parentTag="android.widget.LinearLayout"
-    tools:orientation="vertical">
-
-  <LinearLayout
-      android:id="@+id/llHeader"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:orientation="horizontal"
-      android:gravity="center_vertical"
-      android:paddingStart="@dimen/ds_space_screen_x"
-      android:paddingEnd="@dimen/ds_space_screen_x"
-      android:paddingTop="@dimen/ds_space_screen_top"
-      android:paddingBottom="@dimen/ds_downloads_screen_header_padding_bottom"
-      android:background="?attr/tbColorDsBgChrome">
-
-    <ImageButton
-        style="@style/Widget.TVBro.ImageButton.Ds.Standalone"
-        android:id="@+id/ibBack"
-        android:src="@drawable/ic_back"
-        android:contentDescription="@string/back_to_browser" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/ds_space_gutter"
-        android:textSize="@dimen/ds_text_downloads_title"
-        android:fontFamily="sans-serif-medium"
-        android:textColor="?attr/tbColorDsInk"
-        android:singleLine="true"
-        android:text="@string/downloads" />
-
-    <!-- All, then the kinds there are files of -->
-    <LinearLayout
-        style="@style/Widget.TVBro.ToolbarGroup"
-        android:id="@+id/llFilters"
-        android:layout_height="@dimen/ds_size_chrome_control"
-        android:layout_marginStart="@dimen/ds_space_gutter" />
-
-    <Space
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <LinearLayout
-        android:id="@+id/llOpenFolder"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/ds_size_chrome_control"
-        android:layout_marginStart="@dimen/ds_space_gutter"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="@dimen/ds_downloads_header_button_padding"
-        android:paddingEnd="@dimen/ds_downloads_header_button_padding"
-        android:background="@drawable/ds_icon_button_bg"
-        android:focusable="true"
-        android:clickable="true">
-
-      <ImageView
-          style="@style/Widget.TVBro.MenuIcon"
-          android:layout_width="@dimen/ds_size_icon_toolbar"
-          android:layout_height="@dimen/ds_size_icon_toolbar"
-          android:src="@drawable/ic_folder" />
-
-      <LinearLayout
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:layout_marginStart="@dimen/ds_downloads_header_icon_text"
-          android:orientation="vertical">
-
-        <TextView
-            style="@style/Widget.TVBro.Text.MenuItem"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:textColor="?attr/tbColorDsInk"
-            android:text="@string/open_downloads_folder" />
-
-        <TextView
-            style="@style/Widget.TVBro.Text.MenuCaption"
-            android:id="@+id/tvFreeSpace"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="?attr/tbColorDsInk"
-            tools:text="12.4 GB free" />
-      </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/llClearAll"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/ds_size_chrome_control"
-        android:layout_marginStart="@dimen/ds_space_gutter"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="@dimen/ds_downloads_header_button_padding"
-        android:paddingEnd="@dimen/ds_downloads_header_button_padding"
-        android:background="@drawable/ds_icon_button_bg"
-        android:focusable="true"
-        android:clickable="true">
-
-      <ImageView
-          style="@style/Widget.TVBro.MenuIcon"
-          android:layout_width="@dimen/ds_size_icon_toolbar"
-          android:layout_height="@dimen/ds_size_icon_toolbar"
-          android:src="@drawable/ic_clear_all" />
-
-      <TextView
-          style="@style/Widget.TVBro.Text.MenuItem"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:layout_marginStart="@dimen/ds_downloads_header_icon_text"
-          android:fontFamily="sans-serif-medium"
-          android:textColor="?attr/tbColorDsInk"
-          android:text="@string/clear_all" />
-    </LinearLayout>
-  </LinearLayout>
-
-  <View style="@style/Widget.TVBro.MenuSeparator" />
+    tools:parentTag="android.widget.FrameLayout">
 
   <FrameLayout
+      android:id="@+id/flList"
       android:layout_width="match_parent"
-      android:layout_height="0dp"
-      android:layout_weight="1">
+      android:layout_height="match_parent"
+      android:layout_marginTop="@dimen/look_list_top">
 
     <com.phlox.tvwebbrowser.widgets.NearestFocusRecyclerView
         android:id="@+id/rvItems"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scrollbars="vertical" />
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="@dimen/look_list_start"
+        android:paddingTop="5dp"
+        android:paddingEnd="@dimen/look_list_end"
+        android:paddingBottom="@dimen/look_list_bottom" />
 
     <TextView
-        style="@style/Widget.TVBro.Text.MenuItem"
+        style="@style/Widget.TVBro.Text.LookEmpty"
         android:id="@+id/tvEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="@dimen/ds_bookmarks_empty_padding"
-        android:gravity="center"
-        android:textColor="?attr/tbColorDsInk"
-        android:text="@string/no_downloads_yet"
-        android:visibility="gone" />
+        android:visibility="gone"
+        android:text="@string/no_downloads_yet" />
   </FrameLayout>
+
+  <com.phlox.tvwebbrowser.activity.main.view.RailView
+      style="@style/Widget.TVBro.Rail"
+      android:id="@+id/vRail" />
+
+  <!-- виды файлов: только когда их больше одного -->
+  <LinearLayout
+      android:id="@+id/llFilters"
+      android:layout_width="wrap_content"
+      android:layout_height="36dp"
+      android:layout_marginStart="@dimen/look_list_start"
+      android:layout_marginTop="74dp"
+      android:background="@drawable/ds_control_group_bg"
+      android:clipChildren="false"
+      android:clipToPadding="false"
+      android:orientation="horizontal"
+      android:padding="3dp"
+      android:visibility="gone" />
+
+  <LinearLayout
+      style="@style/Widget.TVBro.LibraryHeader"
+      android:id="@+id/llHeader">
+
+    <com.phlox.tvwebbrowser.activity.main.view.GradientTextView
+        style="@style/Widget.TVBro.Text.LookTitle"
+        android:id="@+id/tvTitle"
+        android:text="@string/downloads" />
+
+    <TextView
+        android:id="@+id/tvFreeSpace"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/look_library_button"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/look_chip_bg"
+        android:gravity="center"
+        android:paddingStart="15dp"
+        android:paddingEnd="15dp"
+        android:singleLine="true"
+        android:textColor="@color/look_icon_rest"
+        android:textSize="14sp" />
+
+    <ImageButton
+        style="@style/Widget.TVBro.LibraryMore"
+        android:id="@+id/ibMore"
+        android:contentDescription="@string/more_actions"
+        android:src="@drawable/ic_more_vert" />
+  </LinearLayout>
 </merge>

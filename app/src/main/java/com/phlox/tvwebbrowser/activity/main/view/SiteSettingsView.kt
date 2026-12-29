@@ -2,6 +2,7 @@ package com.phlox.tvwebbrowser.activity.main.view
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -10,16 +11,22 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.annotation.DimenRes
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updateMarginsRelative
+import androidx.core.widget.ImageViewCompat
+import androidx.lifecycle.lifecycleScope
 import com.phlox.tvwebbrowser.activity.main.shortTitle
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.main.siteViewPosition
 import com.phlox.tvwebbrowser.browser.CurrentTabState
 import com.phlox.tvwebbrowser.browser.SiteConnection
 import com.phlox.tvwebbrowser.databinding.ViewSiteSettingsBinding
+import com.phlox.tvwebbrowser.singleton.FaviconsPool
 import com.phlox.tvwebbrowser.utils.themeColor
+import com.phlox.tvwebbrowser.widgets.datedlist.RowPlace
+import kotlinx.coroutines.launch
 import com.phlox.tvwebbrowser.common.R as CommonR
 
 /**
@@ -85,7 +92,7 @@ class SiteSettingsView @JvmOverloads constructor(
         vb.llClearData.setOnClickListener { callback?.clearSiteData() }
         vb.llMenuHeader.setOnClickListener { callback?.openSiteSettings() }
         when (variant) {
-            Variant.PANEL -> {}
+            Variant.PANEL -> applyPanelLook()
             Variant.SHEET -> applySheetLook()
             Variant.MENU -> applyMenuLook()
         }
@@ -97,6 +104,8 @@ class SiteSettingsView @JvmOverloads constructor(
         vb.ivMenuSite.showSiteConnection(state.host, state.connection)
         vb.llMenuHeader.contentDescription = vb.ivMenuSite.contentDescription
         renderConnection(state.connection)
+        if (variant == Variant.PANEL) showHostIcon(state.url)
+        vb.swAdBlock.isChecked = state.adBlockEnabled
         vb.tvAdBlockValue.setText(if (state.adBlockEnabled) R.string.state_on else R.string.state_off)
         vb.tvAdBlockCount.text = resources.getQuantityString(R.plurals.blocked_on_page,
             state.blockedAds, state.blockedAds)
@@ -125,6 +134,28 @@ class SiteSettingsView @JvmOverloads constructor(
             row.nextFocusUpId = (shown.getOrNull(i - 1) ?: row).id
             row.nextFocusDownId = (shown.getOrNull(i + 1) ?: row).id
         }
+        if (variant == Variant.PANEL && shown != panelRows) {
+            panelRows = shown
+            val group = shown - vb.llClearData
+            group.forEachIndexed { i, row -> row.setRowBackground(RowPlace.of(i == 0, i == group.lastIndex).menu) }
+        }
+    }
+
+    /** The rows the backgrounds of the panel were made for */
+    private var panelRows: List<View> = emptyList()
+    /** The page whose favicon the header of the panel shows (or waits for) */
+    private var iconUrl: String? = null
+
+    private fun showHostIcon(url: String) {
+        if (iconUrl == url) return
+        iconUrl = url
+        ImageViewCompat.setImageTintList(vb.ivHostIcon, null)
+        vb.ivHostIcon.setImageResource(R.drawable.look_start_icon)
+        val activity = context as? AppCompatActivity ?: return
+        activity.lifecycleScope.launch {
+            val icon = FaviconsPool.get(url) ?: return@launch
+            if (iconUrl == url) vb.ivHostIcon.setSiteIcon(icon)
+        }
     }
 
     /** "Connection is secure" with a lock, or the warning sign in the danger color and the reason */
@@ -134,11 +165,54 @@ class SiteSettingsView @JvmOverloads constructor(
         vb.ivConnection.setImageResource(if (insecure) R.drawable.ic_warning else R.drawable.ic_lock)
         vb.ivConnection.imageTintList = ColorStateList.valueOf(context.themeColor(
             if (insecure) R.attr.tbColorDsDanger else R.attr.tbColorDsIcon))
+        if (variant == Variant.PANEL && !insecure) {
+            val calm = context.getColor(R.color.look_green)
+            vb.ivConnection.imageTintList = ColorStateList.valueOf(calm)
+            vb.tvConnection.setTextColor(calm)
+        } else {
+            vb.tvConnection.setTextColor(AppCompatResources.getColorStateList(context, R.color.look_ink))
+        }
         vb.tvConnection.text = context.getString(if (insecure) CommonR.string.connection_isnt_secure else
             R.string.connection_is_secure)
         vb.tvConnection.setTypeface(null, if (insecure) Typeface.BOLD else Typeface.NORMAL)
         vb.tvConnectionReason.visibility = if (insecure) VISIBLE else GONE
         if (reason != null) vb.tvConnectionReason.setText(reason)
+    }
+
+    /** The TV panel: the icon of the site, rows with coloured circles in groups, a switch of ad blocking */
+    private fun applyPanelLook() {
+        //the light of the focused row goes out of the panel
+        clipToOutline = false
+        clipChildren = false
+        clipToPadding = false
+        vb.llRows.clipChildren = false
+        vb.ivHostIcon.visibility = VISIBLE
+        vb.llHeader.setPaddingRelative(px(R.dimen.look_panel_header_side), px(R.dimen.look_panel_header_top), 0,
+            px(R.dimen.look_panel_header_bottom))
+        vb.tvHost.setTextSizePx(R.dimen.look_panel_host_text)
+        vb.vHeaderSeparator.visibility = GONE
+        vb.vClearDataSeparator.setBackgroundColor(Color.TRANSPARENT)
+        vb.vClearDataSeparator.updateLayoutParams { height = px(R.dimen.look_card_gap) }
+        vb.tvAdBlockValue.visibility = GONE
+        vb.swAdBlock.visibility = VISIBLE
+        val colors = listOf(R.color.look_green, R.color.look_pink, R.color.look_blue, R.color.look_orange, R.color.look_danger)
+        rowIcons.forEachIndexed { i, icon ->
+            icon.setSize(R.dimen.look_dot_size)
+            val padding = px(R.dimen.look_dot_padding)
+            icon.setPadding(padding, padding, padding, padding)
+            icon.setBackgroundResource(R.drawable.look_dot)
+            icon.backgroundTintList = ColorStateList.valueOf(context.getColor(colors[i]))
+            icon.imageTintList = ColorStateList.valueOf(context.getColor(R.color.look_focus_ink))
+        }
+        for (row in rows) {
+            row.updateLayoutParams { height = px(R.dimen.look_panel_row_height) }
+            row.setPaddingRelative(px(R.dimen.look_panel_row_start), 0, px(R.dimen.look_panel_row_end), 0)
+        }
+        rowTexts.forEach { it.updateLayoutParams<MarginLayoutParams> { updateMarginsRelative(start = px(R.dimen.look_panel_icon_text)) } }
+        captions.forEach { it.setTextColor(AppCompatResources.getColorStateList(context, R.color.look_ink_soft)) }
+        values.forEach { it.setTextColor(AppCompatResources.getColorStateList(context, R.color.look_value)) }
+        chevrons.forEach { it.visibility = GONE }
+        vb.llClearData.setRowBackground(RowPlace.ONLY.menu)
     }
 
     /** The phone site sheet: the header on the sheet, the rows in a section, Clear site data in another */

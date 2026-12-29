@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A tab: one focus stop; selected (activated) when it is the current tab -->
+<!-- Вкладка в верхнем ряду. Открытая выше остальных, срослась с панелью и показывает крестик -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="@dimen/ds_size_tab_width"
+    android:layout_width="wrap_content"
     android:layout_height="@dimen/ds_size_tab_height"
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:focusable="true"
     android:focusableInTouchMode="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:paddingStart="@dimen/ds_space_tab_inset"
     android:paddingEnd="@dimen/ds_space_tab_inset"
     android:background="@drawable/ds_tab_bg">
 
-    <!-- round (the adapter clips it to an oval) -->
+    <!-- углы скругляет адаптер -->
     <ImageView
         android:id="@+id/ivFavicon"
         android:layout_width="@dimen/ds_size_favicon_tab"
@@ -24,12 +26,24 @@
     <TextView
         style="@style/Widget.TVBro.Text.TabTitle"
         android:id="@+id/tvTitle"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_marginStart="@dimen/ds_space_icon_text"
+        android:layout_marginStart="9dp"
+        android:maxWidth="170dp"
+        android:duplicateParentState="true"
         android:textColor="?attr/tbColorDsInk"
         android:singleLine="true"
         android:ellipsize="end"
         tools:text="@string/app_name" />
+
+    <ImageButton
+        style="@style/Widget.TVBro.ImageButton.Ds"
+        android:id="@+id/ibCloseTab"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginStart="6dp"
+        android:padding="7dp"
+        android:background="@drawable/ds_control_bg"
+        android:src="@drawable/ic_close"
+        android:contentDescription="@string/close_tab" />
 </LinearLayout>

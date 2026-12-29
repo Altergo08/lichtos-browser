@@ -61,7 +61,7 @@ class SettingsNavigator(
         CURSOR_POINTER, CURSOR_SPEED, CURSOR_ACCELERATION, JOYSTICK, MOUSE_RIGHT_BUTTON, SHORTCUT,
         CLEAR_DATA, ENGINE_DEBUG, HISTORY_RETENTION, ASK_BEFORE_DOWNLOAD, DOWNLOAD_FOLDER, PROXY, PROXY_TYPE, PROXY_HOST, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD, DNS, DNS_URL,
         INFO, UPDATE, AUTO_UPDATE, UPDATE_CHANNEL,
-        LINK_SOURCE, LINK_SUPPORT, LINK_ICON, LINK_LICENSE, LINK_PRIVACY, NOTICE,
+        LINK_SOURCE, LINK_ORIGINAL, LINK_SUPPORT, LINK_LICENSE, LINK_PRIVACY, NOTICE,
         KIDS_ABOUT, KIDS_ENABLE, KIDS_OPEN, KIDS_LOCK_DELAY, KIDS_DOWNLOADS, KIDS_PIN, KIDS_DISABLE, KIDS_DELETE_DATA,
         KIDS_SITE_CATEGORY, KIDS_SITE_LIST, KIDS_UPDATE_SITE_LISTS, KIDS_SITE_LISTS_SOURCE, KIDS_ALLOWED_SITE,
         KIDS_NO_ALLOWED_SITES, KIDS_SITES_MODE, KIDS_ADD_SITE, KIDS_NAME, KIDS_ASK_WHO
@@ -405,12 +405,12 @@ class SettingsNavigator(
     )
 
     companion object {
-        const val URL_SOURCE = "https://github.com/truefedex/tv-bro"
+        const val URL_SOURCE = "https://github.com/Altergo08/lichtos-browser"
+        const val URL_ORIGINAL = "https://github.com/truefedex/tv-bro"
         /** The options of [Key.KIDS_SITES_MODE] */
         private const val SITES_FILTERED = 0
         private const val SITES_ALLOWED_ONLY = 1
         const val URL_SUPPORT_AUTHOR = "https://donatello.to/truefedex"
-        const val URL_WHY_ICON = "https://tv-bro-3546c.web.app/msg001.html"
         const val URL_LICENSE = "https://raw.githubusercontent.com/truefedex/tv-bro/refs/heads/master/LICENSE.md"
         const val URL_PRIVACY_POLICY = "https://raw.githubusercontent.com/truefedex/tv-bro/refs/heads/master/PRIVACY.md"
 
@@ -1497,8 +1497,8 @@ class SettingsNavigator(
         }
         sections += Section(string(R.string.settings_group_links), listOf(
             Row.Link(Key.LINK_SOURCE, string(R.string.settings_source_code), URL_SOURCE),
+            Row.Link(Key.LINK_ORIGINAL, string(R.string.settings_original), URL_ORIGINAL),
             Row.Link(Key.LINK_SUPPORT, string(R.string.settings_support_author), URL_SUPPORT_AUTHOR),
-            Row.Link(Key.LINK_ICON, string(R.string.why_icon_changed), URL_WHY_ICON),
             Row.Link(Key.LINK_LICENSE, string(R.string.settings_license), URL_LICENSE),
             Row.Link(Key.LINK_PRIVACY, string(R.string.settings_privacy_policy), URL_PRIVACY_POLICY)
         ))

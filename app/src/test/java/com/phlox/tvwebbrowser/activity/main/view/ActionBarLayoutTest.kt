@@ -54,31 +54,29 @@ class ActionBarLayoutTest {
     private val navigation get() = bar.findViewById<ViewGroup>(R.id.llNavigation)
     private val functions get() = bar.findViewById<ViewGroup>(R.id.llFunctions)
 
-    /** The default is the bar as it was: the same buttons in the same order, named as before */
+    /** Панель по умолчанию: четыре кнопки перед адресом, две после него и ⋮ */
     @Test
-    fun theDefaultIsTheBarAsItWas() {
+    fun theDefaultBar() {
         bar.setLayout(BarLayout.DEFAULT) { true }
         assertEquals(listOf(BrowserAction.NAVIGATE_BACK, BrowserAction.NAVIGATE_FORWARD, BrowserAction.REFRESH_PAGE,
-            BrowserAction.PAGE_VIDEOS, BrowserAction.BOOKMARKS, BrowserAction.DOWNLOADS, BrowserAction.INCOGNITO),
+            BrowserAction.NAVIGATE_HOME, BrowserAction.DOWNLOADS, BrowserAction.HISTORY),
             bar.buttonActions)
         assertEquals(listOf(R.string.navigate_back, R.string.navigate_forward, R.string.refresh_page,
-            R.string.videos_on_page, R.string.bookmarks, R.string.downloads, R.string.incognito_mode)
+            R.string.home_page, R.string.downloads, R.string.history)
             .map { activity.getString(it) }, bar.buttonActions.map { bar.buttonOf(it)!!.contentDescription })
-        //buttons and separators: 3 + 2 before the address, 4 + 3 and the one before ⋮, then ⋮ after it
-        assertEquals(5, navigation.childCount)
-        assertEquals(9, functions.childCount)
+        assertEquals(4, navigation.childCount)
+        assertEquals(3, functions.childCount)
         assertSame(bar.moreButton, functions.getChildAt(functions.childCount - 1))
-        assertTrue(bar.findViewById<View>(R.id.ibMenu).visibility == View.VISIBLE)
-        bar.buttonActions.forEach { assertEquals(R.id.vTabs, bar.buttonOf(it)!!.nextFocusDownId) }
+        assertFalse(bar.findViewById<View>(R.id.ibMenu).visibility == View.VISIBLE)
     }
 
-    /** The kids profile has no downloads and no incognito mode: their buttons and separators are not there */
+    /** The kids profile has no downloads and no incognito mode: their buttons are not there */
     @Test
     fun unavailableActionsHaveNoButtons() {
         bar.setLayout(BarLayout.DEFAULT) { it != BrowserAction.DOWNLOADS && it != BrowserAction.INCOGNITO }
-        assertEquals(listOf(BrowserAction.PAGE_VIDEOS, BrowserAction.BOOKMARKS),
+        assertEquals(listOf(BrowserAction.HISTORY),
             bar.buttonActions.filter { bar.anchorOf(it).endAlignTo != null })
-        assertEquals(5, functions.childCount)
+        assertEquals(2, functions.childCount)
     }
 
     @Test

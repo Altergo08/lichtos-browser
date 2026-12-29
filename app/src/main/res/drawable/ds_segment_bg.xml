@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Кусок переключателя с надписью: выбранный сиреневый, под пультом светлый; света вокруг нет, дорожка его обрезает -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape>
+    </item>
+    <item android:state_hovered="true">
+        <shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape>
+    </item>
+    <item android:state_activated="true">
+    <shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_selected" /></shape>
+    </item>
+    <item android:state_selected="true">
+    <shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_selected" /></shape>
+    </item>
+    <item>
+    <shape android:shape="rectangle"><corners android:radius="0dp" /><solid android:color="@android:color/transparent" /></shape>
+    </item>
+</selector>

@@ -143,10 +143,25 @@ class BrowserController : ActiveModel() {
         }, false)
     }
 
+    private var homePageLinksLoaded = false
+
+    /**
+     * Reads what the home page shows, before the tabs and with no web engine.
+     * @return true if the browser is going to open on the home page
+     */
+    suspend fun startsOnHomePage(): Boolean {
+        if (loaded) return false
+        homePageLinks.load()
+        homePageLinksLoaded = true
+        val tabs = data.tabs.load(config.incognitoMode)
+        val tab = tabs.firstOrNull { it.selected } ?: tabs.firstOrNull()
+        return HomePageUrl.isHomePage(tab?.url ?: config.homePage, config)
+    }
+
     fun loadState() = modelScope.launch(Dispatchers.Main) {
         if (!historyLoaded) {
             initHistory()
-            homePageLinks.load()
+            if (!homePageLinksLoaded) homePageLinks.load()
             historyLoaded = true
         }
         if (loaded) {
@@ -279,6 +294,7 @@ class BrowserController : ActiveModel() {
         tabsStates.removeAll(removed)
         for (tab in tabsStates) {
             if (tab.openerTab in removed) tab.openerTab = null
+            if (tab.returnTab in removed) tab.returnTab = null
         }
         writes.enqueue {
             for (tab in tabs) {
@@ -558,6 +574,21 @@ class BrowserController : ActiveModel() {
         return true
     }
 
+    /** Вкладка, из которой открыли текущую; null, если её уже закрыли или её не было */
+    private fun openerOfCurrentTab(): BrowserTab? = 
+        currentTab.value?.let { it.openerTab ?: it.returnTab }?.takeIf { it in tabsStates }
+
+    fun hasOpenerTab(): Boolean = openerOfCurrentTab() != null
+
+    /** Закрывает текущую вкладку и показывает ту, из которой её открыли */
+    fun returnToOpenerTab() {
+        val tab = currentTab.value ?: return
+        val opener = openerOfCurrentTab() ?: return
+        //сначала прежняя вкладка, иначе на миг мелькнёт соседняя
+        changeTab(opener)
+        closeTab(tab)
+    }
+
     fun goForward() {
         val tab = currentTab.value ?: return
         if (tab.webEngine.canGoForward()) {
@@ -759,6 +790,10 @@ class BrowserController : ActiveModel() {
     /** The host of the page the engine shows (its scripts ask for the zoom of that one) */
     private fun pageHostOf(tab: BrowserTab): String? =
         hostNameOf((if (tab.isWebEngineCreated) tab.webEngine.url else null) ?: tab.url)
+
+    /** Масштаб страницы вкладки в процентах, null: у этой страницы его не меняют */
+    fun zoomOf(tab: BrowserTab): Int? =
+        if (!tab.isWebEngineCreated || tab.webEngine.pageZoom == null) null else pageHostOf(tab)?.let(::pageZoomOf)
 
     private fun pageZoomOf(host: String): Int = hostConfigs.pageZoomSetting(host) ?: PageZoom.DEFAULT
 
@@ -1024,7 +1059,8 @@ class BrowserController : ActiveModel() {
             siteViewIsDefault = hostNameOf(tab)?.let { hostConfigs.siteViewSetting(it) } == null,
             player = playerOf(hostNameOf(tab) ?: ""),
             playerIsDefault = hostNameOf(tab)?.let { hostConfigs.playerSetting(it) } == null,
-            siteDataClearable = WebEngineFactory.supportsSiteDataClearing()
+            siteDataClearable = WebEngineFactory.supportsSiteDataClearing(),
+            siteColor = SiteColors.of(hostNameOf(tab) ?: "")
         )
     }
 
@@ -1162,6 +1198,14 @@ class BrowserController : ActiveModel() {
                 //the site settings shown for the page
                 publishState()
             }
+        }
+
+        override fun onPageVisible(url: String?) = sendUiEvent(BrowserUiEvent.PageVisible(tab, url))
+
+        override fun onSiteColor(url: String?, color: String?) {
+            val host = url?.toUri()?.host ?: return
+            SiteColors.remember(host, color)
+            publishState()
         }
 
         override fun onPageFinished(url: String?) {

@@ -7,6 +7,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.Parcel
+import android.speech.SpeechRecognizer
 import android.widget.Toast
 import java.io.File
 import java.math.BigInteger
@@ -80,6 +81,9 @@ object Utils {
         val uiModeManager = context.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
         return uiModeManager.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
     }
+
+    /** Есть чем распознать речь. Без такой программы кнопка с микрофоном ничего не может, и её незачем показывать. */
+    fun hasVoiceInput(context: Context): Boolean = !isFireTV(context) && SpeechRecognizer.isRecognitionAvailable(context)
 
     fun isFireTV(context: Context): Boolean {
         return context.packageManager.hasSystemFeature("amazon.hardware.fire_tv")

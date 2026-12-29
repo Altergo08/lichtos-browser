@@ -50,7 +50,6 @@
   <string name="downloads_notifications_description">Benachrichtigungen über Download-Status</string>
   <string name="auto_check_for_updates">Automatisch nach Updates suchen</string>
   <string name="update">Aktualisieren</string>
-  <string name="web_browser_optimized_for_tvs">Für Fernseher optimierter Webbrowser</string>
   <string name="warning">Warnung</string>
   <string name="err_webview_can_not_link">Keine Verbindung zur WebView-Komponente möglich. Installieren Sie zuerst „Android System WebView“.</string>
   <string name="open_a_new_tab_here">Neuen Tab hier öffnen</string>
@@ -78,7 +77,6 @@
   <string name="incognito_mode">Inkognito-Modus</string>
   <string name="incognito_mode_hint">Jetzt können Sie privat surfen und andere Personen, die dieses Gerät verwenden, können Ihre Aktivitäten nicht sehen. TV Bro speichert Ihren Browserverlauf, Cookies und Websitedaten sowie in Formulare eingegebene Informationen nicht.\n\nDownloads und Lesezeichen werden jedoch gespeichert. Ihre Aktivitäten sind möglicherweise weiterhin für von Ihnen besuchte Websites, Ihre Organisation oder Ihren Internetdienstanbieter sichtbar.</string>
   <string name="don_t_show_again">Nicht mehr anzeigen</string>
-  <string name="why_icon_changed">Warum wurde das Symbol geändert?</string>
   <string name="no_bookmarks_yet">Noch keine Lesezeichen</string>
   <string name="done">Fertig</string>
   <string name="block_popups">Pop-up-Blockierung</string>
@@ -330,7 +328,6 @@
   <string name="filter_other">Sonstige</string>
   <string name="open">Öffnen</string>
   <string name="copy_link">Link kopieren</string>
-  <string name="show_in_all_downloads">In allen Downloads anzeigen</string>
   <string name="download_again">Erneut herunterladen</string>
   <string name="pause">Pausieren</string>
   <string name="play">Abspielen</string>

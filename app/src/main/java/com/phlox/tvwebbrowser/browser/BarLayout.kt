@@ -62,13 +62,13 @@ data class BarLayout(
     ).joinToString("\n")
 
     companion object {
-        /** The bar as it was before it could be changed */
+        /** Панель, какой её видит тот, кто ничего в ней не менял */
         val DEFAULT = BarLayout(
-            closeButton = true,
-            start = listOf(NAVIGATE_BACK, NAVIGATE_FORWARD, REFRESH_PAGE),
-            end = listOf(PAGE_VIDEOS, BOOKMARKS, DOWNLOADS, INCOGNITO),
-            //the rows of older versions; the other actions are offered by the editor (not shown by default)
-            menu = listOf(FIND_IN_PAGE, HISTORY, SEND_TO_TV, SETTINGS, SWITCH_PROFILE)
+            closeButton = false,
+            start = listOf(NAVIGATE_BACK, NAVIGATE_FORWARD, REFRESH_PAGE, NAVIGATE_HOME),
+            end = listOf(DOWNLOADS, HISTORY),
+            //остальные действия предлагает редактор панели
+            menu = listOf(BOOKMARKS, CLEAR_BROWSING_DATA, FIND_IN_PAGE, PAGE_VIDEOS, SETTINGS, SWITCH_PROFILE)
         )
 
         /**
@@ -90,7 +90,8 @@ data class BarLayout(
          * mic are parts of the address; Click acts on the page the bar covers (a key only)
          */
         fun canBePlaced(action: BrowserAction): Boolean =
-            action != STOP_LOADING && action != SITE_SETTINGS && action != VOICE_SEARCH && action != CLICK
+            action != STOP_LOADING && action != SITE_SETTINGS && action != VOICE_SEARCH && action != CLICK &&
+                    action != MENU
 
         /** A button needs an icon; actions without one are rows of ⋮ (or keys) only */
         fun canBeButton(action: BrowserAction): Boolean = action.icon != 0 && canBePlaced(action)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Три точки в конце строки: темнеют и под пультом, и когда под пультом сама строка -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/look_focus_ink" />
+    <item android:state_hovered="true" android:color="@color/look_focus_ink" />
+    <item android:state_selected="true" android:color="@color/look_focus_ink" />
+    <item android:color="@color/look_soft" />
+</selector>

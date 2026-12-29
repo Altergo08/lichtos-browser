@@ -1,77 +1,60 @@
 package com.phlox.tvwebbrowser.activity.main.view
 
-import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import android.content.Context
 import android.util.AttributeSet
-import android.view.FocusFinder
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewbinding.ViewBinding
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.main.DownloadRowText
 import com.phlox.tvwebbrowser.activity.main.DownloadsNavigator
 import com.phlox.tvwebbrowser.activity.main.DownloadsNavigator.Kind
 import com.phlox.tvwebbrowser.activity.main.DownloadsNavigator.Screen
+import com.phlox.tvwebbrowser.activity.main.view.library.LibraryPlace
+import com.phlox.tvwebbrowser.activity.main.view.library.LibraryScreenView
 import com.phlox.tvwebbrowser.browser.DownloadItem
+import com.phlox.tvwebbrowser.databinding.ViewDownloadActiveRowBinding
 import com.phlox.tvwebbrowser.databinding.ViewDownloadRowBinding
 import com.phlox.tvwebbrowser.databinding.ViewDownloadsScreenBinding
 import com.phlox.tvwebbrowser.databinding.ViewDownloadsSectionBinding
-import com.phlox.tvwebbrowser.utils.themeColor
+import com.phlox.tvwebbrowser.model.Download
+import com.phlox.tvwebbrowser.profile.ProfilePolicy
+import com.phlox.tvwebbrowser.widgets.RoomyLayoutManager
 import com.phlox.tvwebbrowser.widgets.datedlist.DatedListAdapter
 import com.phlox.tvwebbrowser.widgets.datedlist.DatedRow
-import com.phlox.tvwebbrowser.widgets.datedlist.ListDividerDecoration
-import com.phlox.tvwebbrowser.widgets.datedlist.StickyHeaderDecoration
-import com.phlox.tvwebbrowser.widgets.datedlist.StickyHeaderLayoutManager
+import com.phlox.tvwebbrowser.widgets.datedlist.RowPlace
 import kotlinx.coroutines.CoroutineScope
 
 /**
- * All downloads on TV, over the whole window ([DownloadsNavigator.Look.SCREEN]): the filters by the kind
- * of the file, Open folder (with the free space) and Clear all in the header; the downloads in progress and
- * paused first, then the others by days, the day pinned at the top while scrolling. The focused row tells
- * what OK does; Right reaches its buttons and its options. Back closes it; [onClosed] gives the focus back.
+ * The downloads on TV, over the whole window: the downloads in progress and paused first, as cards with their
+ * progress and buttons, then the others by days; the filters by the kind of the file when there are several
+ * kinds. The focused row tells what OK does; Right reaches its options. Back closes it; [onClosed] gives the
+ * focus back.
  */
 class DownloadsScreenView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+) : LibraryScreenView(context, attrs) {
     private lateinit var menu: PopupMenuView
     private lateinit var navigator: DownloadsNavigator
-    private lateinit var onClosed: () -> Unit
     private val text = DownloadRowText(context)
-    private val vb: ViewDownloadsScreenBinding
+    private val vb = ViewDownloadsScreenBinding.inflate(LayoutInflater.from(context), this)
+    override val rail: RailView get() = vb.vRail
     private val adapter = Adapter()
     private var filters: List<Kind>? = null
 
-    val backCallback = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = hide()
-    }
-
-    val isOpen: Boolean get() = isVisible
-
     init {
-        orientation = VERTICAL
-        visibility = GONE
-        //clicks and the cursor do not reach the page under it
-        isClickable = true
-        setBackgroundColor(context.themeColor(R.attr.tbColorDsSurface))
-        vb = ViewDownloadsScreenBinding.inflate(LayoutInflater.from(context), this)
-        val stickyHeader = StickyHeaderDecoration(adapter)
-        vb.rvItems.layoutManager = StickyHeaderLayoutManager(context, stickyHeader)
+        setUpPlaces(LibraryPlace.DOWNLOADS)
+        vb.rvItems.layoutManager = RoomyLayoutManager(context)
         vb.rvItems.itemAnimator = null
-        vb.rvItems.addItemDecoration(ListDividerDecoration(vb.rvItems, adapter, R.attr.tbColorDsLine, R.dimen.ds_border_hairline))
-        vb.rvItems.addItemDecoration(stickyHeader)
         vb.rvItems.adapter = adapter
-        vb.llFilters.clipToOutline = true
-        vb.ibBack.setOnClickListener { hide() }
-        vb.llOpenFolder.setOnClickListener { navigator.openFolder() }
-        //the folder holds the files of the main profile too
-        vb.llOpenFolder.isVisible = ProfilePolicy.current.deviceFiles
-        vb.llClearAll.setOnClickListener { navigator.clearAll() }
+        vb.ibMore.setOnClickListener { showScreenMenu() }
     }
 
     fun attach(scope: CoroutineScope, menu: PopupMenuView, callback: DownloadsNavigator.ShellCallback, onClosed: () -> Unit) {
@@ -85,26 +68,19 @@ class DownloadsScreenView @JvmOverloads constructor(
 
                 override fun confirmClearAll(request: DownloadsNavigator.ClearAllRequest, onConfirm: (Boolean) -> Unit) =
                     callback.confirmClearAll(request, onConfirm)
-
-                override fun showAll(focusId: Long?) = show(focusId)
-            }, DownloadsNavigator.Look.SCREEN, ProfilePolicy.current.deviceFiles)
+            }, ProfilePolicy.current.deviceFiles)
     }
 
-    /** Opens all downloads, the download [focusId] focused (else the first one) */
+    /** Opens the downloads, the download [focusId] focused (else the first one) */
     fun show(focusId: Long? = null) {
-        visibility = VISIBLE
-        backCallback.isEnabled = true
+        open()
         filters = null
         navigator.start(focusId)
     }
 
-    fun hide() {
-        if (!isOpen) return
+    override fun onClosing() {
         menu.hide()
         navigator.stop()
-        visibility = GONE
-        backCallback.isEnabled = false
-        onClosed()
     }
 
     private fun render(screen: Screen, focus: DownloadsNavigator.Focus?) {
@@ -129,21 +105,35 @@ class DownloadsScreenView @JvmOverloads constructor(
             filters = screen.filters
             vb.llFilters.removeAllViews()
             val inflater = LayoutInflater.from(context)
-            for ((i, kind) in (listOf<Kind?>(null) + screen.filters).withIndex()) {
-                if (i > 0) inflater.inflate(R.layout.view_toolbar_separator, vb.llFilters, true)
+            for (kind in listOf<Kind?>(null) + screen.filters) {
                 val button = inflater.inflate(R.layout.view_download_filter, vb.llFilters, false) as TextView
                 button.setText(filterLabel(kind))
                 button.tag = DownloadsNavigator.filterKey(kind)
                 button.setOnClickListener { navigator.setFilter(kind) }
                 vb.llFilters.addView(button)
             }
+            val shown = screen.filters.size > 1
+            vb.llFilters.isVisible = shown
+            vb.flList.updateLayoutParams<MarginLayoutParams> {
+                topMargin = resources.getDimensionPixelSize(if (shown) R.dimen.look_list_top_filters else R.dimen.look_list_top)
+            }
         }
-        vb.llFilters.isVisible = screen.filters.size > 1
         val chosen = DownloadsNavigator.filterKey(screen.filter)
         for (i in 0 until vb.llFilters.childCount) {
             val child = vb.llFilters.getChildAt(i)
             child.isActivated = child.tag == chosen
         }
+    }
+
+    private fun showScreenMenu() {
+        val items = ArrayList<PopupMenuView.Item>()
+        //the folder holds the files of the main profile too
+        if (ProfilePolicy.current.deviceFiles) {
+            items += PopupMenuView.Item(R.drawable.ic_folder, context.getString(R.string.open_downloads_folder)) { navigator.openFolder() }
+        }
+        items += PopupMenuView.Item(R.drawable.ic_clear_all, context.getString(R.string.clear_all),
+            enabled = adapter.items.isNotEmpty()) { navigator.clearAll() }
+        menu.show(vb.ibMore, items, alignEnd = true)
     }
 
     private fun showRowMenu(item: DownloadItem, anchor: View) {
@@ -159,14 +149,15 @@ class DownloadsScreenView @JvmOverloads constructor(
         var itemIndex = items.indexOfFirst { DownloadsNavigator.keyOf(it.id) == key }
         if (itemIndex == -1) itemIndex = minOf(index, items.size - 1)
         if (itemIndex < 0) {
-            vb.ibBack.requestFocus()
+            vb.ibMore.requestFocus()
             return
         }
         val id = items[itemIndex].id
         val position = (0 until adapter.itemCount).firstOrNull {
             (adapter.row(it) as? DatedRow.Item)?.value?.id == id
         } ?: return
-        vb.rvItems.scrollToPosition(position)
+        //the title of the first group is seen above it
+        vb.rvItems.scrollToPosition(if (position == 1) 0 else position)
         requestRowFocus(position, ROW_FOCUS_ATTEMPTS)
     }
 
@@ -176,17 +167,11 @@ class DownloadsScreenView @JvmOverloads constructor(
             if (!isOpen) return@post
             val holder = vb.rvItems.findViewHolderForAdapterPosition(position) as? Holder
             when {
-                holder != null -> holder.vb.llMain.requestFocus()
+                holder != null -> holder.main.requestFocus()
                 attempts > 0 -> requestRowFocus(position, attempts - 1)
-                else -> vb.ibBack.requestFocus()
+                else -> vb.ibMore.requestFocus()
             }
         }
-    }
-
-    /** Keys move the focus only inside the screen, not to the bar under it */
-    override fun focusSearch(focused: View?, direction: Int): View? {
-        if (!isOpen) return super.focusSearch(focused, direction)
-        return FocusFinder.getInstance().findNextFocus(this, focused, direction) ?: focused
     }
 
     private inner class Adapter : DatedListAdapter<DownloadItem>(DownloadItemDiff) {
@@ -194,47 +179,78 @@ class DownloadsScreenView @JvmOverloads constructor(
 
         override fun isPinned(item: DownloadItem) = item.isActive
 
-        override fun headerTitle(day: Long): String = sectionTitle(context, day)
+        override fun viewTypeOf(item: DownloadItem) = if (item.isActive) VIEW_TYPE_ACTIVE else VIEW_TYPE_ITEM
+
+        override fun headerTitle(day: Long): String = longSectionTitle(context, day)
 
         override fun createHeaderViewHolder(parent: ViewGroup): HeaderViewHolder {
             val vb = ViewDownloadsSectionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             return HeaderViewHolder(vb.root, vb.tvTitle, ::headerTitle)
         }
 
-        override fun onCreateItemViewHolder(parent: ViewGroup): RecyclerView.ViewHolder =
-            Holder(ViewDownloadRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        override fun onCreateItemViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            val inflater = LayoutInflater.from(parent.context)
+            return if (viewType == VIEW_TYPE_ACTIVE) ActiveHolder(ViewDownloadActiveRowBinding.inflate(inflater, parent, false))
+                else DoneHolder(ViewDownloadRowBinding.inflate(inflater, parent, false))
+        }
+
+        override fun onBindPlace(holder: RecyclerView.ViewHolder, place: RowPlace) {
+            if (holder is DoneHolder) holder.main.setRowBackground(place.list)
+        }
 
         override fun onBindItem(holder: RecyclerView.ViewHolder, item: DownloadItem, payloads: List<Any>) =
             (holder as Holder).bind(item)
     }
 
-    private inner class Holder(val vb: ViewDownloadRowBinding) : RecyclerView.ViewHolder(vb.root) {
-        private var item: DownloadItem? = null
-        private val views = DownloadRowViews(vb.ivIcon, vb.tvTitle, vb.tvCaption, vb.pbProgress,
-            listOf(vb.ibFirst, vb.ibSecond), vb.ibOptions)
+    private abstract inner class Holder(vb: ViewBinding, val main: View, private val views: DownloadRowViews) :
+        RecyclerView.ViewHolder(vb.root) {
+        protected var item: DownloadItem? = null
 
         init {
-            vb.llMain.setOnClickListener { item?.let { navigator.onRowClick(it) } }
-            vb.llMain.setOnLongClickListener {
-                item?.let { showRowMenu(it, vb.ibOptions) }
+            main.setOnLongClickListener {
+                item?.let { showRowMenu(it, menuAnchor()) }
                 true
             }
             //the Menu key opens the options from the row and from its buttons
             val menuKey = View.OnKeyListener { _, keyCode, event ->
                 if (keyCode != KeyEvent.KEYCODE_MENU) return@OnKeyListener false
-                if (event.action == KeyEvent.ACTION_UP) item?.let { showRowMenu(it, vb.ibOptions) }
+                if (event.action == KeyEvent.ACTION_UP) item?.let { showRowMenu(it, menuAnchor()) }
                 true
             }
-            for (view in listOf(vb.llMain, vb.ibFirst, vb.ibSecond, vb.ibOptions)) view.setOnKeyListener(menuKey)
-            vb.llMain.setOnFocusChangeListener { _, _ -> updateHint() }
-            vb.ibOptions.setOnClickListener { item?.let { showRowMenu(it, vb.ibOptions) } }
+            for (view in listOfNotNull(main, views.options) + views.buttons) view.setOnKeyListener(menuKey)
+            main.setOnFocusChangeListener { _, focused -> onMainFocus(focused) }
         }
 
-        fun bind(item: DownloadItem) {
+        protected abstract fun menuAnchor(): View
+        protected abstract fun onMainFocus(focused: Boolean)
+
+        open fun bind(item: DownloadItem) {
             this.item = item
             bindDownloadRow(item, navigator, text, views, withHost = true, withDay = false) { action ->
                 navigator.perform(item, action)
             }
+            val color = if (item.status == Download.Status.FAILED) R.color.look_orange else DownloadsNavigator.kindOf(item).color
+            views.icon.backgroundTintList = ContextCompat.getColorStateList(context, color)
+        }
+    }
+
+    private inner class DoneHolder(private val vb: ViewDownloadRowBinding) :
+        Holder(vb, vb.llMain, DownloadRowViews(vb.ivIcon, vb.tvTitle, vb.tvCaption, null, emptyList(), vb.ibOptions)) {
+
+        init {
+            vb.llMain.setOnClickListener { item?.let { navigator.onRowClick(it) } }
+            vb.ibOptions.setOnClickListener { item?.let { showRowMenu(it, vb.ibOptions) } }
+        }
+
+        override fun menuAnchor() = vb.ibOptions
+
+        override fun onMainFocus(focused: Boolean) {
+            vb.ibOptions.isSelected = focused
+            updateHint()
+        }
+
+        override fun bind(item: DownloadItem) {
+            super.bind(item)
             updateHint()
         }
 
@@ -246,7 +262,25 @@ class DownloadsScreenView @JvmOverloads constructor(
         }
     }
 
+    /** A download in progress has no action of its own: OK opens what can be done with it */
+    private inner class ActiveHolder(private val vb: ViewDownloadActiveRowBinding) :
+        Holder(vb, vb.llMain, DownloadRowViews(vb.ivIcon, vb.tvTitle, vb.tvCaption, vb.pbProgress,
+            listOf(vb.ibFirst, vb.ibSecond), null)) {
+
+        init {
+            vb.llMain.setOnClickListener { item?.let { showRowMenu(it, menuAnchor()) } }
+        }
+
+        override fun menuAnchor() = if (vb.ibSecond.isVisible) vb.ibSecond else vb.ibFirst
+
+        override fun onMainFocus(focused: Boolean) {
+            vb.ibFirst.isSelected = focused
+            vb.ibSecond.isSelected = focused
+        }
+    }
+
     companion object {
         private const val ROW_FOCUS_ATTEMPTS = 3
+        private const val VIEW_TYPE_ACTIVE = 2
     }
 }

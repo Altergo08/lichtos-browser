@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Полоса с кнопками и адресом. Цвет под сайт подставляет TvShell -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="@dimen/look_radius_toolbar" /><solid android:color="@color/look_mid" /></shape>

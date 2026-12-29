@@ -65,7 +65,6 @@
   <string name="close_application">بستن برنامه</string>
   <string name="close_tab">بستن برگه</string>
   <string name="navigate_forward">جلو</string>
-  <string name="web_browser_optimized_for_tvs">مرورگر وب بهینه‌شده برای تلویزیون</string>
   <string name="theme">طرح زمینه</string>
   <array name="themes">
     <item>پیش‌فرض سیستم</item>
@@ -78,7 +77,6 @@
   <string name="incognito_mode">حالت ناشناس</string>
   <string name="incognito_mode_hint">اکنون می‌توانید به‌صورت خصوصی مرور کنید و سایر افرادی که از این دستگاه استفاده می‌کنند فعالیت شما را نخواهند دید. TV Bro تاریخچه مرور، کوکی‌ها، داده‌های سایت‌ها و اطلاعات واردشده در فرم‌ها را ذخیره نمی‌کند.\n\nبا این حال، بارگیری‌ها و نشانک‌ها ذخیره خواهند شد. ممکن است فعالیت شما همچنان برای وب‌سایت‌هایی که بازدید می‌کنید، سازمان شما یا ارائه‌دهنده خدمات اینترنت قابل مشاهده باشد.</string>
   <string name="don_t_show_again">دیگر نشان نده</string>
-  <string name="why_icon_changed">چرا نماد تغییر کرد؟</string>
   <string name="no_bookmarks_yet">هنوز هیچ نشانکی وجود ندارد</string>
   <string name="done">تمام</string>
   <string name="block_popups">مسدودسازی پنجره‌های بازشو</string>
@@ -331,7 +329,6 @@
   <string name="filter_other">سایر</string>
   <string name="open">باز کردن</string>
   <string name="copy_link">کپی پیوند</string>
-  <string name="show_in_all_downloads">نمایش در همه بارگیری‌ها</string>
   <string name="download_again">بارگیری دوباره</string>
   <string name="pause">توقف موقت</string>
   <string name="play">پخش</string>

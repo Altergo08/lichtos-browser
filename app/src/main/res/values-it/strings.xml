@@ -52,7 +52,6 @@
   <string name="downloads_notifications_description">Notifiche sullo stato dei download</string>
   <string name="auto_check_for_updates">Verifica automaticamente gli aggiornamenti</string>
   <string name="update">Aggiorna</string>
-  <string name="web_browser_optimized_for_tvs">Browser web ottimizzato per TV</string>
   <string name="warning">Attenzione!</string>
   <string name="err_webview_can_not_link">Impossibile collegarsi al componente WebView. Prova prima a installare Android System WebView.</string>
   <string name="open_a_new_tab_here">Apri una nuova scheda qui</string>
@@ -80,7 +79,6 @@
   <string name="incognito_mode">Modalità Incognito</string>
   <string name="incognito_mode_hint">Ora puoi navigare in privato e le altre persone che usano questo dispositivo non vedranno la tua attività. TV Bro non salverà la cronologia di navigazione, i cookie e i dati dei siti, né le informazioni inserite nei moduli.\n\nTuttavia, i download e i segnalibri verranno salvati. La tua attività potrebbe essere comunque visibile ai siti web che visiti, alla tua organizzazione o al tuo provider di servizi Internet.</string>
   <string name="don_t_show_again">Non mostrare più</string>
-  <string name="why_icon_changed">Perché l\'icona è cambiata?</string>
   <string name="block_popups">Blocco popup</string>
   <string name="block_popups_s">Blocco popup (%s)</string>
   <string name="popup_dialog_blocked">Finestra di dialogo popup bloccata</string>
@@ -339,7 +337,6 @@
   <string name="filter_other">Altro</string>
   <string name="open">Apri</string>
   <string name="copy_link">Copia link</string>
-  <string name="show_in_all_downloads">Mostra in tutti i download</string>
   <string name="download_again">Scarica di nuovo</string>
   <string name="pause">Pausa</string>
   <string name="play">Riproduci</string>

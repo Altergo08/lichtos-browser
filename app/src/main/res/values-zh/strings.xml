@@ -50,7 +50,6 @@
   <string name="downloads_notifications_description">关于下载状态的通知</string>
   <string name="auto_check_for_updates">自动检查更新</string>
   <string name="update">更新</string>
-  <string name="web_browser_optimized_for_tvs">专为电视优化的网页浏览器</string>
   <string name="warning">警告</string>
   <string name="err_webview_can_not_link">无法连接到 WebView 组件。请先尝试安装 Android System WebView。</string>
   <string name="open_a_new_tab_here">在此处打开新标签页</string>
@@ -78,7 +77,6 @@
   <string name="incognito_mode">隐身模式</string>
   <string name="incognito_mode_hint">现在您可以以私密方式浏览，其他使用此设备的人将看不到您的活动。TV Bro 不会保存您的浏览历史记录、Cookie、网站数据以及在表单中输入的信息。\n\n但是，下载内容和书签仍会被保存。您访问的网站、您所在的组织或互联网服务提供商可能仍然可以看到您的活动。</string>
   <string name="don_t_show_again">不再显示</string>
-  <string name="why_icon_changed">为什么图标变了？</string>
   <string name="no_bookmarks_yet">还没有书签</string>
   <string name="done">完成</string>
   <string name="block_popups">阻止弹出窗口</string>
@@ -323,7 +321,6 @@
   <string name="filter_other">其他</string>
   <string name="open">打开</string>
   <string name="copy_link">复制链接</string>
-  <string name="show_in_all_downloads">在所有下载中显示</string>
   <string name="download_again">重新下载</string>
   <string name="pause">暂停</string>
   <string name="play">播放</string>

@@ -1,37 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A segment of a choice of the settings (inside a ds_control_group_bg group): control, pressed, focused (with the focus outline), selected -->
+<!-- Кусок выбора в настройках; света вокруг нет, дорожка его обрезает -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-        </shape>
-    </item>
-    <item android:state_focused="true" android:state_activated="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlSelected" />
-            <stroke android:color="?attr/tbColorDsSelected" android:width="@dimen/ds_focus_outline" />
-        </shape>
-    </item>
     <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-            <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline" />
-        </shape>
+        <shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape>
     </item>
     <item android:state_hovered="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-            <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline" />
-        </shape>
+        <shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape>
     </item>
-    <item android:state_activated="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlSelected" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControl" />
-        </shape>
-    </item>
+    <item android:state_activated="true"><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_accent" /></shape></item>
+    <item><color android:color="@android:color/transparent" /></item>
 </selector>

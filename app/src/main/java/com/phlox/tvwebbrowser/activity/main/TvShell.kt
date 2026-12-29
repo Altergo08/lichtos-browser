@@ -1,6 +1,8 @@
 package com.phlox.tvwebbrowser.activity.main
 
 import android.net.Uri
+import com.phlox.tvwebbrowser.singleton.shortcuts.KeyBinding
+import com.phlox.tvwebbrowser.singleton.shortcuts.ShortcutMgr
 import com.phlox.tvwebbrowser.webengine.WebEngineFactory
 import android.Manifest
 import android.content.pm.ActivityInfo
@@ -14,14 +16,17 @@ import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.text.format.DateUtils
+import android.widget.FrameLayout
 import android.widget.RelativeLayout
+import androidx.core.view.doOnLayout
 import android.view.KeyEvent
 import android.os.SystemClock
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.webkit.WebView
+import android.content.res.ColorStateList
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
-import android.view.animation.DecelerateInterpolator
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.OnBackPressedDispatcher
 import androidx.appcompat.app.AlertDialog
@@ -36,19 +41,25 @@ import com.phlox.tvwebbrowser.browser.ActionOrigin
 import com.phlox.tvwebbrowser.browser.BarLayout
 import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.HomePageUrl
+import com.phlox.tvwebbrowser.browser.MoreMenu
 import com.phlox.tvwebbrowser.Config
 import com.phlox.tvwebbrowser.TVBro
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.PictureInPictureActivity
 import com.phlox.tvwebbrowser.activity.main.view.ActionBar
+import com.phlox.tvwebbrowser.activity.main.view.AddressSuggestionsView
 import com.phlox.tvwebbrowser.activity.main.view.BarLayoutEditorView
-import com.phlox.tvwebbrowser.activity.main.view.BookmarksPanelView
 import com.phlox.tvwebbrowser.activity.main.view.ClearDownloadsDialog
 import com.phlox.tvwebbrowser.activity.main.view.PopupMenuView
 import com.phlox.tvwebbrowser.activity.main.view.SiteSettingsView
 import com.phlox.tvwebbrowser.activity.main.view.TabMenuView
 import com.phlox.tvwebbrowser.activity.main.view.TvFindBarView
 import com.phlox.tvwebbrowser.activity.main.view.TvSendScreenView
+import com.phlox.tvwebbrowser.activity.main.view.MoreMenuView
+import com.phlox.tvwebbrowser.activity.main.view.start.StartPage
+import com.phlox.tvwebbrowser.activity.main.view.start.StartPages
+import com.phlox.tvwebbrowser.activity.main.view.start.StartView
+import com.phlox.tvwebbrowser.activity.main.view.tabs.AllTabsView
 import com.phlox.tvwebbrowser.activity.main.view.tabs.TabsAdapter.Listener
 import com.phlox.tvwebbrowser.browser.BrowserUiEvent
 import com.phlox.tvwebbrowser.browser.DownloadEvent
@@ -59,6 +70,7 @@ import com.phlox.tvwebbrowser.browser.CurrentTabState
 import com.phlox.tvwebbrowser.databinding.ActivityMainBinding
 import com.phlox.tvwebbrowser.model.BrowserTab
 import com.phlox.tvwebbrowser.model.Download
+import com.phlox.tvwebbrowser.model.HomePageLink
 import com.phlox.tvwebbrowser.send.CloudInbox
 import com.phlox.tvwebbrowser.send.LocalSendPage
 import com.phlox.tvwebbrowser.send.SendRules
@@ -70,6 +82,7 @@ import com.phlox.tvwebbrowser.utils.activemodel.ActiveModelsRepository
 import com.phlox.tvwebbrowser.webengine.CursorModes
 import com.phlox.tvwebbrowser.webengine.EngineUiHost
 import com.phlox.tvwebbrowser.webengine.virtualCursor
+import com.phlox.tvwebbrowser.webengine.webview.WebViewWarmer
 import com.phlox.tvwebbrowser.webengine.findInPage
 import com.phlox.tvwebbrowser.webengine.mediaPlayback
 import com.phlox.tvwebbrowser.webengine.MediaState
@@ -87,6 +100,8 @@ import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.profile.kidsTitle
 import com.phlox.tvwebbrowser.utils.ExternalVideoPlayer
 import com.phlox.tvwebbrowser.activity.main.view.VideosPanelView
+import com.phlox.tvwebbrowser.activity.main.view.library.LibraryPlace
+import com.phlox.tvwebbrowser.activity.main.view.library.LibraryScreenView
 import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.widgets.NotificationView
 import com.phlox.tvwebbrowser.widgets.cursor.CursorDrawerDelegate
@@ -102,6 +117,21 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     companion object {
         private val TAG = TvShell::class.java.simpleName
 
+        private const val PREVIEW_DELAY_MS = 250L
+        /** Дольше ждать нечего: показываем страницу какая есть */
+        private const val LEAVING_TIMEOUT_MS = 12_000L
+        private const val TABS_FADE_MS = 160L
+        private const val HISTORY_FOR_START = 12
+
+        private val MENU_COLORS = mapOf(
+            BrowserAction.HISTORY to R.color.look_sky, BrowserAction.BOOKMARKS to R.color.look_amber,
+            BrowserAction.DOWNLOADS to R.color.look_green, BrowserAction.CLEAR_BROWSING_DATA to R.color.look_pink,
+            BrowserAction.FIND_IN_PAGE to R.color.look_blue, BrowserAction.PAGE_VIDEOS to R.color.look_orange,
+            BrowserAction.BOOKMARK_PAGE to R.color.look_amber
+        )
+        private val MENU_OPENS = setOf(BrowserAction.HISTORY, BrowserAction.BOOKMARKS, BrowserAction.DOWNLOADS,
+            BrowserAction.SETTINGS)
+
         /**
          * How the TV shell runs an [action] from the [origin]: the bar acts on what it shows (Back stays in the bar,
          * Home closes it), the panels open under their buttons of the bar; [Route.ACTIVITY] leaves it to the activity
@@ -112,11 +142,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             BrowserAction.NAVIGATE_HOME -> if (origin == ActionOrigin.BAR) Route.HOME_CLOSING_BAR else Route.ACTIVITY
             BrowserAction.SITE_SETTINGS -> Route.SITE_PANEL
             BrowserAction.PAGE_VIDEOS -> Route.VIDEOS_PANEL
-            BrowserAction.BOOKMARKS -> Route.BOOKMARKS_PANEL
-            BrowserAction.DOWNLOADS -> Route.DOWNLOADS_PANEL
+            BrowserAction.BOOKMARKS -> Route.BOOKMARKS
+            BrowserAction.DOWNLOADS -> Route.DOWNLOADS
             BrowserAction.BOOKMARK_PAGE -> Route.BOOKMARK_PAGE
             BrowserAction.HISTORY -> Route.HISTORY
             BrowserAction.SEND_TO_TV -> Route.SEND_SCREEN
+            BrowserAction.MENU -> Route.MENU
             else -> Route.ACTIVITY
         }
     }
@@ -128,10 +159,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         BACK_IN_PLACE,
         /** The home page in the current tab, the bar closes */
         HOME_CLOSING_BAR,
-        SITE_PANEL, VIDEOS_PANEL, BOOKMARKS_PANEL, DOWNLOADS_PANEL,
+        SITE_PANEL, VIDEOS_PANEL, BOOKMARKS, DOWNLOADS,
         /** Adds the page to the bookmarks, or opens the form of its bookmark */
         BOOKMARK_PAGE,
-        HISTORY, SEND_SCREEN
+        HISTORY, SEND_SCREEN,
+        /** Панель открывается или закрывается */
+        MENU
     }
 
     private val activity = host.activity
@@ -160,34 +193,127 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         vb.progressBar.startAnimation(anim)
     }
 
-    private val displayThumbnailRunnable = object : Runnable {
-        var tabState: BrowserTab? = null
-        override fun run() = displayThumbnail(tabState)
+    private val motion = BarMotion(vb.rlActionBar, vb.flWebViewContainer, vb.vPageFrame)
+
+    /** Карточка вкладки появляется, когда пульт на ней задержался, а не на каждой по пути */
+    private val previewRunnable = Runnable {
+        val anchor = previewAnchor ?: return@Runnable
+        val tab = anchor.tag as? BrowserTab ?: return@Runnable
+        if (!vb.rlActionBar.isVisible || menuOverlayClosing || vb.vTabMenu.isOpen || !anchor.hasFocus()) return@Runnable
+        vb.vTabPreview.show(tab, anchor)
+        lifecycleScope.launch { vb.vTabPreview.setPicture(tab, controller.loadThumbnail(tab)) }
+    }
+    private var previewAnchor: View? = null
+
+    private fun hidePreview() {
+        previewAnchor = null
+        uiHandler.removeCallbacks(previewRunnable)
+        vb.vTabPreview.hide()
     }
 
     private val tabsListener = object : Listener {
-        override fun onTitleChanged(index: Int) {
-            Log.d(TAG, "onTitleChanged: $index")
-            val tab = tabByTitleIndex(index)
-            vb.vActionBar.setAddressBoxText(tab?.url ?: "")
-            uiHandler.removeCallbacks(displayThumbnailRunnable)
-            displayThumbnailRunnable.tabState = tab
-            uiHandler.postDelayed(displayThumbnailRunnable, 200)
+        override fun onTabFocused(tab: BrowserTab?, view: View?) {
+            hidePreview()
+            //страница открытой вкладки и так на экране
+            if (tab == null || tab == controller.currentTab.value || isStart(tab.url)) return
+            previewAnchor = view
+            uiHandler.postDelayed(previewRunnable, PREVIEW_DELAY_MS)
         }
 
         override fun onTitleSelected(index: Int) {
-            syncTabWithTitles()
-            hideMenuOverlay()
+            tabByTitleIndex(index)?.let(::switchTo)
         }
 
         override fun onAddNewTabSelected() {
             openHomeTab(controller.tabsStates.size)
         }
 
+        override fun onAllTabsSelected() = showAllTabs()
+
+        override fun closeTab(tab: BrowserTab) = closeTabInPlace(tab)
+
         override fun showTabMenu(tab: BrowserTab, view: View) {
-            tabOptionsHintAnchor = null
-            vb.llTabOptionsHint.visibility = View.GONE
+            hidePreview()
             vb.vTabMenu.show(tab, view, controller.tabsStates.indexOf(tab), controller.tabsStates.size)
+        }
+    }
+
+    /** Открывает вкладку. Её страница уже нарисована или появится, когда загрузится */
+    private fun switchTo(tab: BrowserTab) {
+        hidePreview()
+        val ready = tab.isWebEngineCreated && tab.webEngine.getView() != null
+        controller.changeTab(tab)
+        if (start != Start.HIDDEN && !atStart() && ready) finishLeaving() else hideMenuOverlay()
+    }
+
+    private fun showAllTabs() {
+        if (vb.vAllTabs.isOpen) return
+        inBar {
+            hidePreview()
+            vb.vAllTabs.show()
+        }
+    }
+
+    private val startCallback = object : StartView.Callback {
+        override fun startSearch() = vb.vActionBar.startSearch()
+
+        override fun openLink(link: HomePageLink) {
+            host.navigate(link.dest_url ?: link.url)
+            hideMenuOverlay()
+        }
+
+        override fun showLinkMenu(link: HomePageLink, view: View) {
+            val items = arrayListOf(PopupMenuView.Item(R.drawable.ic_new_tab, activity.getString(R.string.open_in_new_tab)) {
+                host.openInNewTab(link.dest_url ?: link.url, controller.tabsStates.size)
+            })
+            if (link.favoriteId != null) {
+                items += PopupMenuView.Item(R.drawable.ic_delete, activity.getString(R.string.start_remove_tile)) {
+                    controller.modelScope.launch { controller.homePageLinks.remove(link) }
+                }
+            }
+            vb.vPopupMenu.show(view, items, alignEnd = false)
+        }
+
+        override fun returnTo(page: StartPage) {
+            val tab = page.tab
+            if (tab != null) {
+                if (tab in controller.tabsStates) switchTo(tab)
+            } else {
+                host.navigate(page.url)
+                hideMenuOverlay()
+            }
+        }
+
+        override fun prepareSite(url: String) {
+            val tab = controller.currentTab.value?.takeIf { it.isWebEngineCreated } ?: return
+            (tab.webEngine.getView() as? WebView)?.let { WebViewWarmer.connect(it, url) }
+        }
+
+        override suspend fun pages(): List<StartPage> {
+            val incognito = AppContext.provideConfig().incognitoMode
+            val history = if (incognito) emptyList() else TVBro.container.data.history.lastPages(HISTORY_FOR_START)
+            return StartPages.choose(controller.tabsStates.toList(), controller.currentTab.value, history, ::isStart)
+        }
+
+        override suspend fun pictureOf(tab: BrowserTab) = controller.loadThumbnail(tab)
+    }
+
+    private val allTabsCallback = object : AllTabsView.Callback {
+        override fun openTab(tab: BrowserTab) = switchTo(tab)
+        override fun openNewTab() = openHomeTab(controller.tabsStates.size)
+
+        override fun closeAllTabs() {
+            val tab = host.openInNewTab(settingsModel.homePage, controller.tabsStates.size) ?: return
+            controller.closeOtherTabs(tab)
+        }
+
+        override fun toggleIncognito() = host.toggleIncognitoMode()
+
+        override fun showTabMenu(tab: BrowserTab, view: View) =
+            vb.vTabMenu.show(tab, view, controller.tabsStates.indexOf(tab), controller.tabsStates.size)
+
+        override fun onClosed() {
+            vb.vTabs.allTabsButton.requestFocus()
         }
     }
 
@@ -197,15 +323,17 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         override fun closeOtherTabs(tab: BrowserTab) {
             //the kept tab becomes the current one; the bar stays open
             controller.closeOtherTabs(tab)
-            vb.vTabs.post { vb.vTabs.focusTab(tab) }
+            focusTab(tab)
         }
 
         override fun openNewTabToTheRight(tab: BrowserTab) {
+            vb.vAllTabs.hide()
             openHomeTab(controller.tabsStates.indexOf(tab) + 1)
         }
 
         override fun moveTab(tab: BrowserTab, offset: Int) {
             if (!controller.moveTab(tab, offset)) return
+            if (vb.vAllTabs.isOpen) return focusTab(tab)
             //the tab keeps its view (and the focus) when it moves; the tab it traded places with stays in view
             vb.vTabs.post {
                 vb.vTabs.focusTab(tab)
@@ -214,35 +342,28 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
     }
 
-    /** A tab opened with the home page, waiting for the page to put the cursor on its search bar */
-    private var tabForSearchBarCursor: BrowserTab? = null
+    /** Пульт встаёт на вкладку: в сетке, если она открыта, иначе в ряду сверху */
+    private fun focusTab(tab: BrowserTab) {
+        if (vb.vAllTabs.isOpen) vb.vAllTabs.post { vb.vAllTabs.focusTab(tab) }
+        else vb.vTabs.post { vb.vTabs.focusTab(tab) }
+    }
 
     /**
-     * Opens a tab with the home page at [index]; the bar hides, and the cursor goes to the search bar.
-     * A blank home page has nothing to do on it: the bar stays (or opens) with the focus on the address.
+     * Opens a tab with the home page at [index]. A blank home page has nothing to do on it: the bar stays (or opens)
+     * with the focus on the address.
      */
     private fun openHomeTab(index: Int) {
-        if (settingsModel.homePageMode != Config.HomePageMode.BLANK) {
-            tabForSearchBarCursor = host.openInNewTab(settingsModel.homePage, index)
-            return
-        }
-        val barOpen = vb.rlActionBar.isVisible && !menuOverlayClosing
-        if (!barOpen) showPage()
-        val tab = controller.openInNewTab(settingsModel.homePage, index, navigateImmediately = true) ?: return
-        if (!barOpen) {
-            showMenuOverlay { vb.vActionBar.catchFocus() }
-            return
-        }
-        //the strip previews the new tab (it follows the current one): its page is under the bar, covered
-        coverPage(true)
-        //a bar still taking the picture of the page shows the tab and focuses the address once it is in place
-        if (menuOverlayCapture == null) {
-            showPreview(tab)
-            vb.vActionBar.catchFocus()
-        }
+        openTabFromHere(settingsModel.homePage, index) ?: return
+        if (settingsModel.homePageMode == Config.HomePageMode.BLANK) showMenuOverlay { vb.vActionBar.catchFocus() }
     }
 
     override fun openNewTab() = openHomeTab(controller.tabsStates.size)
+
+    /** Opens a tab the user asked for: Back on its first page returns to the tab they were in */
+    private fun openTabFromHere(url: String, index: Int): BrowserTab? {
+        val from = controller.currentTab.value
+        return host.openInNewTab(url, index)?.also { it.returnTab = from }
+    }
 
     /**
      * Closes the tab of the strip, not necessarily the current one. The bar stays open (to close more
@@ -254,50 +375,15 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         val index = tabs.indexOf(tab)
         if (index == -1) return
         val neighbour = tabs.getOrNull(index + 1) ?: tabs.getOrNull(index - 1)
-        if (neighbour != null) {
+        if (neighbour != null && !vb.vAllTabs.isOpen) {
             vb.vTabs.focusTab(neighbour)
         }
         controller.closeTab(tab)
         //closing the only tab opens a new one with the home page
         val focusTarget = neighbour ?: controller.currentTab.value
-        if (focusTarget != null) {
-            vb.vTabs.post { vb.vTabs.focusTab(focusTarget) }
-        }
+        if (focusTarget != null) focusTab(focusTarget)
         val name = tab.title.ifEmpty { tab.url }
         NotificationView.show(vb.rlRoot, R.drawable.ic_close, activity.getString(R.string.tab_closed, name))
-    }
-
-    /** The focused tab of the strip that the "Tab options" hint is under (Down opens its menu) */
-    private var tabOptionsHintAnchor: View? = null
-
-    private val tabOptionsHintFocusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, newFocus ->
-        val showHint = newFocus != null && newFocus.tag is BrowserTab && !vb.vTabMenu.isOpen && vb.rlActionBar.isVisible
-        tabOptionsHintAnchor = if (showHint) newFocus else null
-        placeTabOptionsHint()
-    }
-
-    /** The hint follows its tab when the tab moves or the strip scrolls */
-    private val tabOptionsHintDrawListener = ViewTreeObserver.OnPreDrawListener {
-        if (tabOptionsHintAnchor != null) placeTabOptionsHint()
-        true
-    }
-
-    private fun placeTabOptionsHint() {
-        val hint = vb.llTabOptionsHint
-        val anchor = tabOptionsHintAnchor
-        if (anchor == null || !anchor.isAttachedToWindow || !anchor.hasFocus()) {
-            tabOptionsHintAnchor = null
-            hint.visibility = View.GONE
-            return
-        }
-        val tabPosition = IntArray(2).also { anchor.getLocationInWindow(it) }
-        val rootPosition = IntArray(2).also { vb.rlRoot.getLocationInWindow(it) }
-        val x = (tabPosition[0] - rootPosition[0] + activity.resources.getDimensionPixelSize(R.dimen.ds_tab_hint_offset_x)).toFloat()
-        val y = (tabPosition[1] - rootPosition[1] + anchor.height +
-                activity.resources.getDimensionPixelSize(R.dimen.ds_tab_hint_offset_y)).toFloat()
-        if (hint.translationX != x) hint.translationX = x
-        if (hint.translationY != y) hint.translationY = y
-        hint.visibility = View.VISIBLE
     }
 
     /** A button of the bar: its action runs as one of the bar */
@@ -313,11 +399,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             Route.HOME_CLOSING_BAR -> goHome()
             Route.SITE_PANEL -> inBar { showSitePanel() }
             Route.VIDEOS_PANEL -> inBar { showPageVideos() }
-            Route.BOOKMARKS_PANEL -> inBar { showFavorites() }
-            Route.DOWNLOADS_PANEL -> inBar { showDownloads() }
+            Route.BOOKMARKS -> showBookmarks()
+            Route.DOWNLOADS -> showAllDownloads(null)
             Route.BOOKMARK_PAGE -> BookmarksNavigator.PageInfo.of(controller.currentTab.value)?.let { bookmarkPage(it) }
             Route.HISTORY -> showHistory()
             Route.SEND_SCREEN -> showSendScreen()
+            Route.MENU -> toggleMenu()
         }
         return true
     }
@@ -331,8 +418,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         val own: View? = when (action) {
             BrowserAction.SITE_SETTINGS -> vb.vSitePanel
             BrowserAction.PAGE_VIDEOS -> vb.vVideosPanel
-            BrowserAction.BOOKMARKS, BrowserAction.BOOKMARK_PAGE -> vb.vBookmarksPanel
-            BrowserAction.DOWNLOADS -> vb.vDownloadsPanel
+            BrowserAction.BOOKMARKS, BrowserAction.BOOKMARK_PAGE -> vb.vBookmarksScreen
+            BrowserAction.DOWNLOADS -> vb.vDownloadsScreen
             BrowserAction.HISTORY -> vb.vHistoryScreen
             BrowserAction.SEND_TO_TV -> vb.vSendScreen
             BrowserAction.SETTINGS -> vb.vSettingsScreen
@@ -344,8 +431,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             when (own) {
                 vb.vSitePanel -> vb.vSitePanel.hide()
                 vb.vVideosPanel -> vb.vVideosPanel.hide()
-                vb.vBookmarksPanel -> vb.vBookmarksPanel.hide()
-                vb.vDownloadsPanel -> vb.vDownloadsPanel.hide()
+                vb.vBookmarksScreen -> vb.vBookmarksScreen.hide()
+                vb.vDownloadsScreen -> vb.vDownloadsScreen.hide()
                 vb.vHistoryScreen -> vb.vHistoryScreen.hide()
                 vb.vSendScreen -> vb.vSendScreen.hide()
                 vb.vSettingsScreen -> vb.vSettingsScreen.hide()
@@ -353,12 +440,13 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             return true
         }
         vb.vPopupMenu.hide()
+        vb.vMoreMenu.hide()
+        vb.vAllTabs.hide()
         vb.vTabMenu.hide()
         if (own !== vb.vSitePanel) vb.vSitePanel.hide()
         if (own !== vb.vVideosPanel) vb.vVideosPanel.hide()
-        if (own !== vb.vBookmarksPanel) vb.vBookmarksPanel.hide()
-        if (own !== vb.vDownloadsPanel) vb.vDownloadsPanel.hide()
-        vb.vDownloadsScreen.hide()
+        if (own !== vb.vBookmarksScreen) vb.vBookmarksScreen.hide()
+        if (own !== vb.vDownloadsScreen) vb.vDownloadsScreen.hide()
         if (own !== vb.vHistoryScreen) vb.vHistoryScreen.hide()
         if (own !== vb.vSendScreen) vb.vSendScreen.hide()
         if (own !== vb.vSettingsScreen) vb.vSettingsScreen.hide()
@@ -555,16 +643,9 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     override fun onMediaCommand(command: MediaCommand): Boolean = vb.vPlayerScreen.mediaCommand(command)
 
-    /** The Downloads button of the bar */
-    private fun showDownloads() {
-        if (!policy.downloads) return
-        val anchor = vb.vActionBar.anchorOf(BrowserAction.DOWNLOADS)
-        vb.vDownloadsPanel.show(anchor.view, anchor.endAlignTo)
-    }
-
     override fun showAllDownloads(focusId: Long?) {
         if (!policy.downloads) return
-        vb.vDownloadsPanel.hide()
+        vb.vPopupMenu.hide()
         vb.vDownloadsScreen.show(focusId)
     }
 
@@ -617,7 +698,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
 
         override fun openInNewTab(url: String) {
-            host.openInNewTab(url, controller.tabsStates.size)
+            openTabFromHere(url, controller.tabsStates.size)
         }
 
         override fun showMessage(icon: Int, message: String) {
@@ -644,19 +725,41 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
     }
 
-    /**
-     * Under the ⋮ button, its end under the end of the group of the button, as the panels of the bar: the actions of
-     * the menu of the [barLayout] the profile and the device have. Rows that can not act on the current page are
-     * dimmed.
-     */
+    /** Меню ⋮: большие кнопки, разделы ([MoreMenu]) и масштаб страницы */
     override fun showMoreMenu() {
-        val items = barLayout().menu.filter { host.commands.isAvailable(it) }.map { action ->
-            PopupMenuView.Item(iconOf(action), titleOf(action), enabled = canAct(action)) { onAction(rowAction(action)) }
+        val available = host.commands::isAvailable
+        val tab = controller.currentTab.value
+        val incognito = AppContext.provideConfig().incognitoMode
+        val big = ArrayList<MoreMenuView.Big>()
+        big += MoreMenuView.Big(R.drawable.ic_new_tab, activity.getString(R.string.new_tab)) { onAction(BrowserAction.NEW_TAB) }
+        if (available(BrowserAction.INCOGNITO)) {
+            big += MoreMenuView.Big(R.drawable.ic_incognito, activity.getString(
+                if (incognito) R.string.menu_leave_incognito else R.string.menu_incognito)) { onAction(BrowserAction.INCOGNITO) }
         }
-        vb.vPopupMenu.show(vb.vActionBar.moreButton, items, alignEnd = true, endAlignTo = vb.vActionBar.functionsGroup,
-            gap = activity.resources.getDimensionPixelSize(R.dimen.ds_site_panel_gap),
-            width = R.dimen.ds_size_more_menu_width, activateAnchor = true)
+        big += MoreMenuView.Big(0, activity.getString(R.string.all_tabs), controller.tabsStates.size) { showAllTabs() }
+        val sections = MoreMenu.sections(barLayout(), available)
+        val zoom = if (atStart()) null else tab?.let { controller.zoomOf(it) }
+        vb.vMoreMenu.show(vb.vActionBar.moreButton, big, listOf(
+            MoreMenuView.Section(activity.getString(R.string.menu_your_browser), sections.browser.map(::menuRow)),
+            MoreMenuView.Section(activity.getString(R.string.menu_this_page),
+                if (atStart()) emptyList() else sections.page.map(::menuRow),
+                zoom?.let { MoreMenuView.Zoom(it) { more ->
+                    val page = tab ?: return@Zoom
+                    if (more) controller.zoomIn(page, vb.vMoreMenu::setZoom) else controller.zoomOut(page, vb.vMoreMenu::setZoom)
+                } }),
+            MoreMenuView.Section(null, sections.other.map(::menuRow))
+        ))
     }
+
+    private fun menuRow(action: BrowserAction) = MoreMenuView.Row(
+        iconOf(action), MENU_COLORS[action] ?: R.color.look_grey, titleOf(action),
+        value = when (action) {
+            BrowserAction.PAGE_VIDEOS -> pageVideoCount.takeIf { it > 0 }?.toString()
+            BrowserAction.DOWNLOADS -> downloadsModel.activeCount.value.takeIf { it > 0 }
+                ?.let { activity.getString(R.string.menu_downloads_active, it) }
+            else -> null
+        },
+        opens = action in MENU_OPENS, enabled = canAct(action)) { onAction(rowAction(action)) }
 
     /** The buttons of the bar and the rows of its ⋮ menu as the user placed them */
     private fun barLayout() = BarLayout.decode(AppContext.provideConfig().barLayout)
@@ -692,31 +795,49 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
     }
 
-    private fun showFavorites() {
-        val anchor = vb.vActionBar.anchorOf(BrowserAction.BOOKMARKS)
-        vb.vBookmarksPanel.show(anchor.view, anchor.endAlignTo)
+    private fun showBookmarks() {
+        vb.vPopupMenu.hide()
+        vb.vBookmarksScreen.show()
+    }
+
+    /** The bookmarks closed: the focus goes back to their button (or ⋮) of the bar, or to the page if the bar is closed */
+    private fun onBookmarksScreenClosed() {
+        if (vb.rlActionBar.isVisible) {
+            vb.vActionBar.anchorOf(BrowserAction.BOOKMARKS).view.requestFocus()
+        } else {
+            controller.currentTab.value?.webEngine?.getView()?.requestFocus()
+        }
+    }
+
+    /** Opens the screen of the [place] instead of [from]: the focus stays in the list of the places */
+    private fun switchPlace(from: LibraryScreenView, place: LibraryPlace) {
+        val to = when (place) {
+            LibraryPlace.HISTORY -> vb.vHistoryScreen.also { it.show() }
+            LibraryPlace.BOOKMARKS -> vb.vBookmarksScreen.also { it.show() }
+            LibraryPlace.DOWNLOADS -> vb.vDownloadsScreen.also { it.show() }
+            LibraryPlace.SETTINGS -> vb.vSettingsScreen.also { it.show() }
+        }
+        to.focusRail()
+        from.close()
     }
 
     /** The home page in the current tab; the bar closes */
     private fun goHome() {
-        hideMenuOverlay()
+        if (atStart()) return vb.vStart.focusTiles()
         host.navigate(settingsModel.homePage)
+        if (atStart()) showStart() else hideMenuOverlay()
     }
 
     /**
-     * Adds the [page] to the bookmarks (a toast tells it), or opens the form of its bookmark in the bookmarks panel
-     * when it has one
+     * Adds the [page] to the bookmarks (a toast tells it), or opens the form of its bookmark when it has one
      */
     private fun bookmarkPage(page: BookmarksNavigator.PageInfo) {
         lifecycleScope.launch {
             val bookmark = TVBro.container.data.favorites.findByUrl(page.url)
             if (bookmark != null) {
-                inBar {
-                    val anchor = vb.vActionBar.anchorOf(BrowserAction.BOOKMARKS)
-                    vb.vBookmarksPanel.showForm(anchor.view, anchor.endAlignTo, bookmark)
-                }
+                vb.vBookmarksScreen.showForm(bookmark)
             } else {
-                vb.vBookmarksPanel.addPage(page)
+                vb.vBookmarksScreen.addPage(page)
             }
         }
     }
@@ -725,17 +846,18 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         override fun currentPage() = BookmarksNavigator.PageInfo.of(controller.currentTab.value)
 
         override fun openBookmark(url: String) {
-            hideMenuOverlay()
             host.navigate(url)
+            hideMenuOverlay()
         }
 
         override fun openBookmarkInNewTab(url: String) {
-            host.openInNewTab(url, controller.tabsStates.size)
+            openTabFromHere(url, controller.tabsStates.size)
         }
 
         //the home page shows the bookmarks of its folder
         override fun onBookmarksChanged() {
             controller.modelScope.launch { controller.homePageLinks.load() }
+            updateBookmarked(controller.currentTabState.value.url)
         }
 
         override fun showMessage(icon: Int, message: String) {
@@ -920,7 +1042,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     /** The bar, a panel, menu or screen, the player covers the page (a page in fullscreen is not covered by them) */
     private fun isPageUnderOverlay(): Boolean = vb.rlActionBar.isVisible ||
-            listOf(vb.vFindBar, vb.vSitePanel, vb.vTabMenu, vb.vPopupMenu, vb.vBookmarksPanel, vb.vDownloadsPanel, vb.vVideosPanel,
+            listOf(vb.vFindBar, vb.vSitePanel, vb.vTabMenu, vb.vPopupMenu, vb.vVideosPanel, vb.vBookmarksScreen,
                 vb.vDownloadsScreen, vb.vHistoryScreen, vb.vSendScreen, vb.vSettingsScreen, vb.vPlayerScreen, vb.vVideoChoice,
                 vb.vCursorMenu, vb.progressBarGeneric).any { it.isVisible }
 
@@ -996,14 +1118,26 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (waitsForTabs) return onKeyBeforeTabs(event)
         if (vb.vPlayerScreen.dispatchPlayerKey(event)) return true
         //the Menu key (where it reaches the app) does what Down does in the video mode
         if (event.keyCode == KeyEvent.KEYCODE_MENU && videoMode.isActive && playerChoice.down != PlayerChoice.Down.CURSOR) {
             if (event.action == KeyEvent.ACTION_UP) downInVideoMode()
             return true
         }
+        if (event.keyCode == KeyEvent.KEYCODE_MENU && menuKey.onKey(event, isMenuKeyFree()) { showMenuOverlay() }) return true
         return videoMode.dispatchKeyEvent(event)
     }
+
+    private val menuKey = MenuKey(AppContext.provideConfig().prefs)
+
+    private fun hintMenuKey() {
+        if (menuKey.takeHint()) showMessage(R.drawable.ic_remote, activity.getString(R.string.menu_key_hint))
+    }
+
+    /** На экране одна страница, и в настройках кнопке не дали другого дела */
+    private fun isMenuKeyFree() = vb.rlActionBar.isInvisible && start == Start.HIDDEN && !videoMode.isActive &&
+        takesLongBack() && ShortcutMgr.getInstance(activity).shortcutOf(KeyBinding(KeyEvent.KEYCODE_MENU)) == null
 
     //the focus stays in the view of the page meanwhile (its fullscreen view): its cursor would take the D-pad of a pad
     override fun takesDpad(): Boolean = vb.vPlayerScreen.isOpen || vb.vVideoChoice.isOpen || videoMode.isActive
@@ -1059,6 +1193,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             vb.vSettingsScreen.hide()
             vb.vDownloadsScreen.hide()
             vb.vHistoryScreen.hide()
+            vb.vBookmarksScreen.hide()
             if (open != null) {
                 controller.changeTab(open)
                 showPage()
@@ -1149,6 +1284,20 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     override fun openUrl(url: String) = host.navigate(url)
 
+    override fun openSuggestedPage(url: String) {
+        val tab = otherTabWith(url)
+        if (tab != null) switchTo(tab) else openUrl(url)
+    }
+
+    private fun otherTabWith(url: String): BrowserTab? =
+        controller.tabsStates.firstOrNull { it.url == url && it !== controller.currentTab.value }
+
+    private suspend fun markOf(url: String): AddressSuggestionsView.Mark? = when {
+        otherTabWith(url) != null -> AddressSuggestionsView.Mark.OPEN_TAB
+        TVBro.container.data.favorites.findByUrl(url) != null -> AddressSuggestionsView.Mark.BOOKMARK
+        else -> null
+    }
+
     /** The suggestions of the history and of the search engine under the address while it is edited */
     private val addressSuggestions = AddressSuggestions(TVBro.container.data.history, lifecycleScope,
         object : AddressSuggestions.Host {
@@ -1158,9 +1307,9 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             }
         }, searchSource = SearchEngineSuggestions(AppContext.provideConfig()))
 
-    /** The list of the suggestions goes under the address field, as wide as it */
+    /** The list of the suggestions goes under the bar, as wide as it: the texts have the whole width */
     private fun placeAddressSuggestions() {
-        val anchor = vb.vActionBar.addressField
+        val anchor = vb.vActionBar
         val anchorLocation = IntArray(2)
         val rootLocation = IntArray(2)
         anchor.getLocationInWindow(anchorLocation)
@@ -1169,7 +1318,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         //the margins start inside the padding of the root (it fits the system windows)
         val left = anchorLocation[0] - rootLocation[0] - vb.rlRoot.paddingLeft
         val top = anchorLocation[1] - rootLocation[1] - vb.rlRoot.paddingTop + anchor.height +
-            activity.resources.getDimensionPixelSize(R.dimen.ds_space_gutter)
+            activity.resources.getDimensionPixelSize(R.dimen.look_page_gap)
         if (lp.leftMargin == left && lp.topMargin == top && lp.width == anchor.width) return
         lp.leftMargin = left
         lp.topMargin = top
@@ -1226,7 +1375,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     override fun showFindInPage() {
         //not over the screens, the player or a fullscreen video
-        if (fullscreen || listOf(vb.vDownloadsScreen, vb.vHistoryScreen, vb.vSendScreen, vb.vSettingsScreen,
+        if (fullscreen || listOf(vb.vBookmarksScreen, vb.vDownloadsScreen, vb.vHistoryScreen, vb.vSendScreen, vb.vSettingsScreen,
                 vb.vPlayerScreen).any { it.isVisible }) return
         if (!findInPage.open()) return
         //the bar closes first: the field gets the focus when the page is shown
@@ -1236,7 +1385,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     override fun toggleDirectNavigation() {
         //not over the screens, the player or a video whose keys the video mode takes; a page in fullscreen that keeps
         //its keys (a site without the controls of the app, a page of its own in fullscreen) switches as Back does
-        if (takesDpad() || listOf(vb.vDownloadsScreen, vb.vHistoryScreen, vb.vSendScreen, vb.vSettingsScreen,
+        if (takesDpad() || listOf(vb.vBookmarksScreen, vb.vDownloadsScreen, vb.vHistoryScreen, vb.vSendScreen, vb.vSettingsScreen,
                 vb.vPlayerScreen).any { it.isVisible }) return
         val cursor = controller.currentTab.value?.webEngine?.virtualCursor ?: return
         val direct = cursor.isVirtualCursorMode()
@@ -1258,14 +1407,19 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     //after the listeners: properties are initialized in their order
     init {
-        vb.ivMiniatures.visibility = View.INVISIBLE
         vb.rlActionBar.visibility = View.INVISIBLE
+        val incognito = AppContext.provideConfig().incognitoMode
+        vb.vStart.attach(lifecycleScope, controller.homePageLinks.links, incognito, startCallback)
+        vb.vAllTabs.attach(lifecycleScope, controller, host.commands.isAvailable(BrowserAction.INCOGNITO), allTabsCallback)
+        paintBar(null)
         vb.progressBar.visibility = View.GONE
 
         vb.vTabs.listener = tabsListener
+        vb.vMoreMenu.clock = vb.vTabs.clock
 
         vb.vActionBar.callback = this
         vb.vActionBar.setSuggestions(addressSuggestions, vb.vAddressSuggestions)
+        vb.vAddressSuggestions.loadMark = ::markOf
         vb.vAddressSuggestions.onHighlightChanged = { addressSuggestionsBackCallback.isEnabled = it >= 0 }
         vb.vFindBar.callback = findBarCallback
         vb.vSitePanel.callback = sitePanelCallback
@@ -1278,8 +1432,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             if (zoomIn) controller.zoomIn(tab, onZoom) else controller.zoomOut(tab, onZoom)
         }
         vb.vTabMenu.callback = tabMenuCallback
-        vb.vBookmarksPanel.attach(lifecycleScope, vb.vPopupMenu, bookmarksCallback)
-        vb.vDownloadsPanel.attach(lifecycleScope, vb.vPopupMenu, downloadsCallback) { showAllDownloads(it) }
+        vb.vBookmarksScreen.attach(lifecycleScope, vb.vPopupMenu, bookmarksCallback, ::onBookmarksScreenClosed)
         vb.vVideosPanel.attach(vb.vPopupMenu, videosCallback)
         vb.vPlayerScreen.attach(lifecycleScope, playerCallback)
         vb.vVideoChoice.onClosed = ::onVideoChoiceClosed
@@ -1287,6 +1440,9 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         vb.vHistoryScreen.attach(lifecycleScope, vb.vPopupMenu, historyCallback, ::onHistoryScreenClosed)
         vb.vSendScreen.attach(lifecycleScope, sendScreenCallback)
         vb.vSettingsScreen.attach(lifecycleScope, vb.vPopupMenu, settingsCallback, ::onSettingsClosed)
+        for (screen in listOf(vb.vHistoryScreen, vb.vBookmarksScreen, vb.vDownloadsScreen)) {
+            screen.onPlace = { switchPlace(screen, it) }
+        }
         vb.vBarLayoutEditor.attach(vb.vPopupMenu, object : BarLayoutEditor.Store {
             override var layout: BarLayout
                 get() = barLayout()
@@ -1325,27 +1481,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             }
         })
         lifecycleScope.launch { downloadsModel.events.collect(::onDownloadEvent) }
-        vb.rlRoot.viewTreeObserver.addOnGlobalFocusChangeListener(tabOptionsHintFocusListener)
-        vb.rlRoot.viewTreeObserver.addOnPreDrawListener(tabOptionsHintDrawListener)
         vb.rlRoot.viewTreeObserver.addOnPreDrawListener(pageCoveredDrawListener)
 
-        //TV screens do not rotate, but large screens may ignore the requested orientation:
-        //the picture of a tab under the open menu has the height of the screen it was shown on
-        vb.flWebViewContainer.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop && vb.rlActionBar.isVisible) {
-                vb.root.post { fitPageUnderMenu() }
-            }
+        //TV screens do not rotate, but large screens may ignore the requested orientation
+        vb.vPageFrame.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) vb.root.post { motion.refresh() }
         }
-    }
-
-    /** The page (or the picture of a previewed tab) is under the open bar */
-    private fun fitPageUnderMenu() {
-        if (!vb.rlActionBar.isVisible || menuOverlayCapture != null || menuOverlayClosing) return
-        val barHeight = vb.rlActionBar.height.toFloat()
-        vb.flWebViewContainer.animate().cancel()
-        vb.flWebViewContainer.translationY = barHeight
-        vb.ivMiniatures.layoutParams = vb.ivMiniatures.layoutParams.apply { height = vb.flWebViewContainer.height }
-        vb.ivMiniatures.translationY = barHeight
     }
 
     private fun tabByTitleIndex(index: Int) =
@@ -1366,14 +1507,24 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     override fun onTabsLoaded() {
         val currentTab = controller.currentTab.value
+        val shownBefore = waitsForTabs
+        waitsForTabs = false
+        if (shownBefore) vb.vTabs.animate().alpha(1f).setDuration(TABS_FADE_MS).start()
         //a restored tab has the url the alias loaded
-        if (currentTab == null || HomePageUrl.isHomePage(currentTab.url, AppContext.provideConfig())) {
+        if (atStart()) {
+            showStart()
+            if (shownBefore) vb.vStart.showPages()
+            linkBeforeTabs?.let { startCallback.openLink(it) }
+            linkBeforeTabs = null
+        } else if (currentTab == null || HomePageUrl.isHomePage(currentTab.url, AppContext.provideConfig())) {
             //a blank home page has nothing to do on it but the address, as a new tab
             if (settingsModel.homePageMode == Config.HomePageMode.BLANK) {
                 showMenuOverlay { vb.vActionBar.catchFocus() }
             } else {
                 showMenuOverlay()
             }
+        } else {
+            hintMenuKey()
         }
         val texts = pendingTexts.toList()
         pendingTexts.clear()
@@ -1418,7 +1569,139 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         vb.vCursorMenu.show(tab, uiHost, cursorDrawer, baseUri, linkUri, srcUri, title, altText, textContent, x, y)
     }
 
+    /** Пересылка страниц идёт через чужой сервер, а у приставки есть свой пульт с телефона */
+    override fun supportsAction(action: BrowserAction) = action != BrowserAction.SEND_TO_TV
+
+    override fun showLinkMenu(items: List<PopupMenuView.Item>, x: Int, y: Int): Boolean {
+        val anchor = View(activity)
+        tabsContainer.addView(anchor, FrameLayout.LayoutParams(1, 1).apply { setMargins(x, y, 0, 0) })
+        anchor.doOnLayout {
+            vb.vPopupMenu.show(anchor, items, alignEnd = false) {
+                tabsContainer.removeView(anchor)
+                focusPage()
+            }
+        }
+        return true
+    }
+
     private var renderedTabIdentity: Int? = null
+    private var renderedLoading = false
+
+    /** Стартовая: закрыта, открыта или ждёт, пока под ней нарисуется новая страница */
+    private enum class Start { HIDDEN, SHOWN, LEAVING }
+    private var start = Start.HIDDEN
+
+    /** Своя стартовая есть только у встроенной домашней страницы; чужая домашняя страница остаётся веб-страницей */
+    private fun isStart(url: String?) = settingsModel.homePageMode == Config.HomePageMode.HOME_PAGE &&
+        HomePageUrl.isHomePage(url, AppContext.provideConfig())
+
+    private fun atStart() = isStart(controller.currentTab.value?.url)
+
+    /** Стартовая закрывает собой веб-страницу и всегда идёт вместе с панелью */
+    private fun showStart() {
+        uiHandler.removeCallbacks(finishLeavingRunnable)
+        val opened = start != Start.SHOWN
+        start = Start.SHOWN
+        vb.flWebViewContainer.visibility = View.INVISIBLE
+        findInPage.close()
+        coverPage(true)
+        if (!opened) return
+        vb.vStart.open()
+        if (!waitsForTabs) vb.vStart.showPages()
+        applyBarLayout()
+        menuOverlayCapture?.cancel()
+        menuOverlayCapture = null
+        menuOverlayClosing = false
+        val barWasOpen = vb.rlActionBar.isVisible
+        vb.rlActionBar.visibility = View.VISIBLE
+        vb.vActionBar.tracksFocus = true
+        //размеры панели известны только после первой раскладки
+        if (barWasOpen || !vb.rlActionBar.isLaidOut) motion.set(1f) else motion.animateTo(1f) {}
+        vb.vStart.post { if (start == Start.SHOWN && !isOverlayOpen()) vb.vStart.focusTiles() }
+    }
+
+    /** Стартовая уже на экране, а вкладок и движка сайтов ещё нет: открывать страницу негде */
+    private var waitsForTabs = false
+    private var linkBeforeTabs: HomePageLink? = null
+
+    override suspend fun showHomePageBeforeTabs(): Boolean {
+        if (!isStart(settingsModel.homePage)) return false
+        waitsForTabs = true
+        vb.vTabs.alpha = 0f
+        showStart()
+        vb.vStart.awaitDrawn()
+        return true
+    }
+
+    /** Стрелки уже ходят, ОК на плитке запоминается, остальное ждёт вкладок */
+    private fun onKeyBeforeTabs(event: KeyEvent): Boolean = when (event.keyCode) {
+        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> false
+        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+            linkBeforeTabs = vb.vStart.pickedLink
+            true
+        }
+        else -> true
+    }
+
+    /** Со стартовой ушли на страницу: стартовая остаётся на экране, пока той нечего показать */
+    private fun leaveStart() {
+        if (start == Start.LEAVING) return
+        start = Start.LEAVING
+        vb.flWebViewContainer.visibility = View.VISIBLE
+        uiHandler.postDelayed(finishLeavingRunnable, LEAVING_TIMEOUT_MS)
+    }
+
+    private val finishLeavingRunnable = Runnable { finishLeaving() }
+
+    private fun finishLeaving() {
+        uiHandler.removeCallbacks(finishLeavingRunnable)
+        if (start == Start.HIDDEN) return
+        start = Start.HIDDEN
+        vb.flWebViewContainer.visibility = View.VISIBLE
+        vb.vStart.close()
+        //меню или панель, открытые во время ожидания, не выдёргиваем из-под пульта
+        if (!isOverlayOpen()) hideMenuOverlay()
+    }
+
+    /** «Назад», пока страница ещё не показалась: остаёмся на стартовой */
+    private fun cancelLeaving() {
+        controller.stopLoading()
+        host.navigate(settingsModel.homePage)
+        showStart()
+        vb.vStart.focusTiles()
+    }
+
+    /** Поверх панели что-то открыто, пульт там */
+    private fun isOverlayOpen() = vb.vActionBar.isEditingAddress() || listOf(vb.vSitePanel, vb.vTabMenu, vb.vPopupMenu,
+        vb.vMoreMenu, vb.vAllTabs, vb.vVideosPanel, vb.vBookmarksScreen, vb.vDownloadsScreen,
+        vb.vHistoryScreen, vb.vSettingsScreen, vb.vSendScreen, vb.vPlayerScreen).any { it.isVisible }
+
+    /** Панель и открытая вкладка одного цвета: сайта или свои */
+    private fun paintBar(siteColor: Int?) {
+        val own = if (AppContext.provideConfig().incognitoMode) R.color.look_mid_incognito else R.color.look_mid
+        val color = siteColor ?: ContextCompat.getColor(activity, own)
+        vb.vActionBar.backgroundTintList = ColorStateList.valueOf(color)
+        vb.vTabs.setBarColor(color)
+    }
+
+    private var bookmarkedJob: Job? = null
+
+    private fun updateBookmarked(url: String) {
+        bookmarkedJob?.cancel()
+        bookmarkedJob = lifecycleScope.launch {
+            vb.vActionBar.setBookmarked(url.isNotEmpty() && !isStart(url) &&
+                TVBro.container.data.favorites.findByUrl(url) != null)
+        }
+    }
+
+    private var bookmarkedUrl: String? = null
+
+    /** Под стартовой пульт сам находит дорогу вниз; со страницы «Вниз» закрывает панель */
+    override fun onDownFromBar(): Boolean {
+        if (start != Start.HIDDEN) return false
+        hideMenuOverlay()
+        return true
+    }
 
     override fun render(state: CurrentTabState) {
         findInPage.onPage(state.tabIdentity, state.url, state.loading)
@@ -1429,6 +1712,21 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
         val tabChanged = state.tabIdentity != renderedTabIdentity
         renderedTabIdentity = state.tabIdentity
+        val loaded = renderedLoading && !state.loading
+        renderedLoading = state.loading
+        when {
+            !state.hasTab -> {}
+            atStart() -> if (start != Start.SHOWN || tabChanged) showStart()
+            start == Start.SHOWN -> leaveStart()
+            //страница, которая так ничего и не нарисовала (ошибка, пустая), тоже дождалась своего
+            start == Start.LEAVING && loaded && !tabChanged -> finishLeaving()
+        }
+        if (tabChanged && start == Start.HIDDEN) vb.flWebViewContainer.visibility = View.VISIBLE
+        paintBar(if (atStart()) null else state.siteColor)
+        if (bookmarkedUrl != state.url) {
+            bookmarkedUrl = state.url
+            updateBookmarked(state.url)
+        }
         //once per page: the tab and its address without the fragment
         val page = if (state.hasTab && state.url.isNotEmpty()) "${state.tabIdentity}|${state.url.substringBefore('#')}" else null
         pageVideoHint.setPage(page)
@@ -1439,10 +1737,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         if (tabChanged) {
             onRenderedTabChanged()
         }
-        //the address is not touched while the user edits it or browses the tabs list
-        //(then the address of the focused tab is shown)
-        if (tabChanged || (!vb.vActionBar.isEditingAddress() &&
-                    tabByTitleIndex(vb.vTabs.current) == controller.currentTab.value)) {
+        //the address is not touched while the user edits it
+        if (tabChanged || !vb.vActionBar.isEditingAddress()) {
             vb.vActionBar.setAddressBoxText(state.url)
         }
     }
@@ -1523,19 +1819,17 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
                     hideMenuOverlay()
                 }
             }
-            is BrowserUiEvent.HomePageSearchBarLocated -> {
-                //only for a tab the user opened from the bar, so a page reload does not move the cursor
-                if (event.tab == tabForSearchBarCursor) {
-                    tabForSearchBarCursor = null
-                    event.tab.webEngine.virtualCursor?.moveCursorTo(event.x.toFloat(), event.y.toFloat())
-                }
-            }
+            is BrowserUiEvent.PageVisible ->
+                if (start == Start.LEAVING && event.tab == controller.currentTab.value && !isStart(event.url)) finishLeaving()
             BrowserUiEvent.TabClosedByPage -> hideMenuOverlay()
             else -> {}
         }
     }
 
     private fun showProgress(newProgress: Int) {
+        //своя стартовая уже на экране: под ней грузится только запасная веб-страница
+        if (start == Start.SHOWN) return
+        vb.progressBar.translationY = if (vb.rlActionBar.isVisible) vb.vPageFrame.pageTop(1f) - vb.progressBar.height * 2 else 0f
         vb.progressBar.visibility = View.VISIBLE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             vb.progressBar.setProgress(newProgress, true)
@@ -1558,9 +1852,26 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
     }
 
-    /** Lowest priority: Back on the remote opens and closes the bar */
+    /** Lowest priority: ничего не открыто, «Назад» ходит по страницам ([BackStep]) */
     private val menuBackCallback = object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() = toggleMenu()
+        override fun handleOnBackPressed() {
+            if (waitsForTabs) return host.closeWindow()
+            if (start == Start.LEAVING) return cancelLeaving()
+            val tab = controller.currentTab.value
+            val step = BackStep.of(
+                barShown = !vb.rlActionBar.isInvisible,
+                atHome = HomePageUrl.isHomePage(tab?.url, AppContext.provideConfig()),
+                hasHistory = tab?.webEngine?.canGoBack() == true,
+                hasOpener = controller.hasOpenerTab()
+            )
+            if (step != BackStep.LEAVE) hideMenuOverlay()
+            when (step) {
+                BackStep.CLOSE_BAR -> {}
+                BackStep.PREVIOUS_PAGE -> controller.goBack()
+                BackStep.OPENER_TAB -> controller.returnToOpenerTab()
+                BackStep.LEAVE -> host.closeWindow()
+            }
+        }
     }
 
     /** Highest priority: leaves the direct navigation or the grab mode of the cursor */
@@ -1599,14 +1910,15 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         add(pageVideoHint.backCallback)
         add(findBackCallback)
         add(vb.vSitePanel.backCallback)
+        add(vb.vAllTabs.backCallback)
         add(vb.vTabMenu.backCallback)
-        add(vb.vBookmarksPanel.backCallback)
+        add(vb.vMoreMenu.backCallback)
+        add(vb.vBookmarksScreen.backCallback)
         add(vb.vDownloadsScreen.backCallback)
         add(vb.vHistoryScreen.backCallback)
         add(vb.vSendScreen.backCallback)
         add(vb.vSettingsScreen.backCallback)
         add(vb.vBarLayoutEditor.backCallback)
-        add(vb.vDownloadsPanel.backCallback)
         add(vb.vVideosPanel.backCallback)
         add(vb.vPopupMenu.backCallback)
         add(fullscreen)
@@ -1627,6 +1939,11 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
      * instead of giving the focus to the view [Config.barFocus] chooses
      */
     private fun showMenuOverlay(onShown: (() -> Unit)? = null) {
+        if (atStart()) {
+            showStart()
+            onShown?.invoke()
+            return
+        }
         //the bar covers the page: its search ends
         findInPage.close()
         vb.vActionBar.cancelEditing()
@@ -1635,15 +1952,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         menuOverlayCapture?.cancel()
         menuOverlayCapture = null
         menuOverlayClosing = false
-        //a bar that was sliding away does not end hidden
-        vb.flWebViewContainer.animate().cancel()
-
         //the bar is open at once (its back callback, the panels), but shows only once the picture of the page is
         //taken (for the previews of the tabs): it may be taken from the screen, where nothing may cover the page
-        vb.rlActionBar.animate().cancel()
+        val barWasOpen = vb.rlActionBar.isVisible
+        motion.cancel()
         vb.rlActionBar.visibility = View.VISIBLE
-        vb.rlActionBar.translationY = -vb.rlActionBar.height.toFloat()
-        vb.rlActionBar.alpha = 0f
+        if (!barWasOpen) motion.set(0f)
         //the focus is where it goes at once: the page losing it would give it to the first view of the window (the
         //close button) until the bar showed. A panel takes it from there when it shows
         vb.vActionBar.focusOnOpen()
@@ -1655,7 +1969,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             revealMenuOverlay(onShown)
             return
         }
-        val pageShown = vb.flWebViewContainer.isVisible
+        //страница уже в рамке: снимок с экрана был бы вместе с панелью
+        val pageShown = !barWasOpen && vb.flWebViewContainer.isVisible
         menuOverlayCapture = lifecycleScope.launch {
             if (currentTab.isWebEngineCreated) {
                 currentTab.webEngine.renderThumbnail(currentTab.thumbnail, onScreen = pageShown)
@@ -1686,74 +2001,36 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     }
 
     private fun revealMenuOverlay(onShown: (() -> Unit)?) {
-        showPreview(tabByTitleIndex(vb.vTabs.current))
-        val barHeight = vb.rlActionBar.height.toFloat()
-
-        vb.rlActionBar.animate()
-                .translationY(0f)
-                .alpha(1f)
-                .setDuration(300)
-                .setInterpolator(DecelerateInterpolator())
-                .withEndAction {
-                    //the focus is in the bar since it opened (where the user may have moved it meanwhile)
-                    if (onShown != null) onShown() else if (!vb.vActionBar.hasFocus()) vb.vActionBar.focusOnOpen()
-                }
-                .start()
-
-        //the page slides down under the bar, the picture of a previewed tab with it
-        vb.ivMiniatures.layoutParams = vb.ivMiniatures.layoutParams.apply { this.height = vb.flWebViewContainer.height }
-        for (view in listOf(vb.flWebViewContainer, vb.ivMiniatures)) {
-            view.animate().cancel()
-            view.translationY = 0f
-            view.animate()
-                    .translationY(barHeight)
-                    .setDuration(300)
-                    .setInterpolator(DecelerateInterpolator())
-                    .start()
+        motion.animateTo(1f) {
+            //the focus is in the bar since it opened (where the user may have moved it meanwhile)
+            if (onShown != null) onShown() else if (!vb.rlActionBar.hasFocus() && !isOverlayOpen()) vb.vActionBar.focusOnOpen()
         }
     }
 
-    /** The tab strip of the open bar went to [tab], see [showPreview] */
-    private fun displayThumbnail(tab: BrowserTab?) {
-        if (!vb.rlActionBar.isVisible || menuOverlayClosing || menuOverlayCapture != null) return
-        if (tabByTitleIndex(vb.vTabs.current) != tab) return
-        showPreview(tab)
-    }
-
-    /**
-     * Shows the tab the tab strip of the open bar is at under it: the live page of the current tab, the picture of
-     * another one (its engine is not switched), the placeholder for a new tab
-     */
-    private fun showPreview(tab: BrowserTab?) {
-        when {
-            tab == null -> {
-                vb.llMiniaturePlaceholder.visibility = View.VISIBLE
-                vb.ivMiniatures.setImageResource(0)
-                vb.ivMiniatures.visibility = View.INVISIBLE
-                vb.flWebViewContainer.visibility = View.INVISIBLE
-            }
-            tab == controller.currentTab.value -> {
-                vb.llMiniaturePlaceholder.visibility = View.INVISIBLE
-                vb.ivMiniatures.setImageResource(0)
-                vb.ivMiniatures.visibility = View.INVISIBLE
-                vb.flWebViewContainer.visibility = View.VISIBLE
-            }
-            else -> {
-                vb.llMiniaturePlaceholder.visibility = View.INVISIBLE
-                vb.flWebViewContainer.visibility = View.INVISIBLE
-                vb.ivMiniatures.visibility = View.VISIBLE
-                vb.ivMiniatures.setImageResource(0)
-                lifecycleScope.launch {
-                    val thumbnail = controller.loadThumbnail(tab)
-                    if (tabByTitleIndex(vb.vTabs.current) == tab && vb.ivMiniatures.isVisible) {
-                        vb.ivMiniatures.setImageBitmap(thumbnail)
-                    }
-                }
-            }
-        }
+    private fun hideBarPanels() {
+        hidePreview()
+        //the suggestions go with the editing at once, not when the bar is gone
+        vb.vActionBar.cancelEditing()
+        vb.vSitePanel.hide()
+        vb.vTabMenu.hide()
+        vb.vPopupMenu.hide()
+        vb.vMoreMenu.hide()
+        vb.vAllTabs.hide()
+        vb.vVideosPanel.hide()
     }
 
     private fun hideMenuOverlay() {
+        if (atStart()) {
+            hideBarPanels()
+            showStart()
+            vb.vStart.focusTiles()
+            return
+        }
+        if (start != Start.HIDDEN) {
+            hideBarPanels()
+            leaveStart()
+            return
+        }
         if (vb.rlActionBar.visibility == View.INVISIBLE || menuOverlayClosing) {
             return
         }
@@ -1763,47 +2040,18 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         menuOverlayCapture?.cancel()
         menuOverlayCapture = null
         menuOverlayClosing = true
-        uiHandler.removeCallbacks(displayThumbnailRunnable)
-        //the suggestions go with the editing at once, not when the bar is gone
-        vb.vActionBar.cancelEditing()
-        vb.vSitePanel.hide()
-        vb.vTabMenu.hide()
-        vb.vPopupMenu.hide()
-        vb.vBookmarksPanel.hide()
-        vb.vDownloadsPanel.hide()
-        vb.vVideosPanel.hide()
-        tabOptionsHintAnchor = null
-        vb.llTabOptionsHint.visibility = View.GONE
-
-        vb.rlActionBar.animate()
-                .translationY(-vb.rlActionBar.height.toFloat())
-                .alpha(0f)
-                .setDuration(300)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
-
-        //the page of the current tab comes back from under the bar, also when another tab was previewed
-        vb.llMiniaturePlaceholder.visibility = View.INVISIBLE
-        vb.ivMiniatures.animate().cancel()
-        vb.ivMiniatures.visibility = View.INVISIBLE
-        vb.ivMiniatures.setImageResource(0)
-        vb.flWebViewContainer.visibility = View.VISIBLE
-        vb.flWebViewContainer.animate().cancel()
-        vb.flWebViewContainer.animate()
-                .translationY(0f)
-                .setDuration(300)
-                .setInterpolator(DecelerateInterpolator())
-                .withEndAction {
-                    menuOverlayClosing = false
-                    vb.rlActionBar.visibility = View.INVISIBLE
-                    returnToCurrentTab()
-                    coverPage(false)
-                    if (findInPage.isOpen) vb.vFindBar.focusField() else focusPage()
-                }
-                .start()
+        hideBarPanels()
+        motion.animateTo(0f) {
+            menuOverlayClosing = false
+            vb.rlActionBar.visibility = View.INVISIBLE
+            returnToCurrentTab()
+            coverPage(false)
+            if (findInPage.isOpen) vb.vFindBar.focusField() else focusPage()
+            hintMenuKey()
+        }
     }
 
-    /** Leaving the bar does not switch tabs: the previewed tab becomes the current one again */
+    /** Leaving the bar does not switch tabs: the strip goes back to the current one */
     private fun returnToCurrentTab() {
         if (controller.tabsStates.isEmpty()) {
             host.openInNewTab(settingsModel.homePage, 0)
@@ -1811,15 +2059,5 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
         vb.vTabs.resetPreview()
         vb.vActionBar.setAddressBoxText(controller.currentTabState.value.url)
-    }
-
-    /** OK on a tab switches to it */
-    private fun syncTabWithTitles() {
-        val tab = tabByTitleIndex(vb.vTabs.current)
-        if (tab == null) {
-            host.openInNewTab(settingsModel.homePage, if (vb.vTabs.current < 0) 0 else controller.tabsStates.size)
-        } else if (!tab.selected) {
-            controller.changeTab(tab)
-        }
     }
 }

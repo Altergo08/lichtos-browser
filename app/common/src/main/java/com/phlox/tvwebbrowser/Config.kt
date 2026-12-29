@@ -139,7 +139,8 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
             "https://www.startpage.com/osuggestions?q=[query]",
             //client=opensearch is the format of the answer, not the partner ID
             "https://api.qwant.com/api/suggest/?q=[query]&client=opensearch&lang=$SUGGEST_LANG", "")
-        const val HOME_PAGE_URL = "https://tvbro.phlox.dev/appcontent/home/"
+        //Страница лежит внутри программы. Имён на .invalid в интернете не бывает, поэтому подменить её оттуда нельзя.
+        const val HOME_PAGE_URL = "https://home.lichtos.invalid/"
 
         /** The host of the address of a search engine (with "[query]") in lower case, null when it has none */
         fun searchEngineHost(url: String): String? = try {
@@ -378,8 +379,8 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
             prefs.edit().apply { if (value == null) remove(BAR_LAYOUT_KEY) else putString(BAR_LAYOUT_KEY, value) }.apply()
         }
 
-    var theme = object : ObservableValue<Theme>(Theme.SYSTEM) {
-        override var value: Theme = Theme.entries[prefs.getInt(THEME_KEY, 0)]
+    var theme = object : ObservableValue<Theme>(Theme.BLACK) {
+        override var value: Theme = Theme.entries[prefs.getInt(THEME_KEY, Theme.BLACK.ordinal)]
             set(value) {
                 prefs.edit().putInt(THEME_KEY, value.ordinal).apply()
                 field = value
@@ -503,7 +504,7 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         }
 
     var webviewUseAlgorithmicDarkeningWithDarkUiMode: Boolean
-        get() = prefs.getBoolean(WEBVIEW_USE_ALGORITHMIC_DARKENING_WITH_DARK_UI_MODE_KEY, true)
+        get() = prefs.getBoolean(WEBVIEW_USE_ALGORITHMIC_DARKENING_WITH_DARK_UI_MODE_KEY, false)
         set(value) {
             prefs.edit().putBoolean(WEBVIEW_USE_ALGORITHMIC_DARKENING_WITH_DARK_UI_MODE_KEY, value).apply()
         }

@@ -8,5 +8,6 @@
   <androidx.appcompat.widget.SwitchCompat
       style="@style/Widget.TVBro.SettingsSwitch"
       android:id="@+id/swValue"
-      android:layout_marginStart="@dimen/ds_settings_row_gap" />
+      android:layout_marginStart="@dimen/ds_settings_row_gap"
+        android:duplicateParentState="true" />
 </LinearLayout>

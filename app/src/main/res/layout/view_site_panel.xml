@@ -9,6 +9,9 @@
       android:layout_width="@dimen/ds_site_panel_width"
       android:layout_height="wrap_content"
       android:background="@drawable/ds_menu_bg"
+      android:paddingStart="13dp"
+      android:paddingEnd="13dp"
+      android:paddingBottom="15dp"
       android:elevation="4dp"
       android:clickable="true" />
 </merge>

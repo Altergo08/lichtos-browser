@@ -52,7 +52,8 @@ class AppContainer(context: Context) {
 
     /** The ad blocker of the browser (started by TVBro) */
     val adBlock by lazy {
-        AdBlockService(File(appContext.filesDir, "adblock"), appScope, AppContext.provideConfig(), { publicSuffixList })
+        AdBlockService(File(appContext.filesDir, "adblock"), appScope, AppContext.provideConfig(), { publicSuffixList },
+            builtIn = { appContext.assets.open("adblock-ready/engine.bin") })
     }
 
     /** The visited links of pages, from the history of the profile shown (`WebEngineFactory.visitedLinks`) */

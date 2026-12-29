@@ -21,8 +21,8 @@ class LoadErrorPageTest {
             "https://www.example.com/search?q=a&b=<c>", "net::ERR_NAME_NOT_RESOLVED")
         assertTrue(page.contains("<body data-state=\"network\">"))
         assertTrue(page.contains("<h1>Can&#39;t reach this site</h1>"))
-        assertTrue(page.contains("<dd id=\"hostname\">www.example.com</dd>"))
-        assertTrue(page.contains(">net::ERR_NAME_NOT_RESOLVED</dd>"))
+        assertTrue(page.contains("<span id=\"hostname\">www.example.com</span>"))
+        assertTrue(page.contains(">net::ERR_NAME_NOT_RESOLVED</span>"))
         assertTrue(page.contains("data-url=\"https://www.example.com/search?q=a&amp;b=&lt;c&gt;\""))
         assertTrue(page.contains("Try again"))
         assertTrue(page.contains("data-home=\"${Config.HOME_PAGE_URL}\""))
@@ -45,7 +45,7 @@ class LoadErrorPageTest {
     @Test
     fun pageWithoutUrlHasNoHost() {
         val page = LoadErrorPage.create(context, LoadErrorKind.GENERIC, null, "UNKNOWN")
-        assertTrue(page.contains("<dd id=\"hostname\"></dd>"))
+        assertTrue(page.contains("<span id=\"hostname\"></span>"))
         assertTrue(page.contains("data-url=\"\""))
     }
 }

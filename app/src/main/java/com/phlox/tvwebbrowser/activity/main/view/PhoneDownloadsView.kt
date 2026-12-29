@@ -30,7 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 
 /**
  * The downloads page of the phone UI over the whole window, like the bookmarks
- * ([DownloadsNavigator.Look.PHONE]): the filters by the kind of the file in a row that scrolls sideways,
+ * : the filters by the kind of the file in a row that scrolls sideways,
  * the downloads in progress first (with pause or resume and cancel), then the others by days. A tap opens
  * (installs) a file or downloads a failed one again, ⋮ opens the sheet of its actions. The folder button
  * opens Downloads in a file manager, ⋮ of the header has Clear all. Back ([backCallback]) closes it.
@@ -87,8 +87,7 @@ class PhoneDownloadsView @JvmOverloads constructor(
                 override fun confirmClearAll(request: DownloadsNavigator.ClearAllRequest, onConfirm: (Boolean) -> Unit) =
                     callback.confirmClearAll(request, onConfirm)
 
-                override fun showAll(focusId: Long?) = show(focusId)
-            }, DownloadsNavigator.Look.PHONE, ProfilePolicy.current.deviceFiles)
+            }, ProfilePolicy.current.deviceFiles)
     }
 
     fun setInsets(left: Int, top: Int, right: Int, bottom: Int) {
@@ -177,7 +176,7 @@ class PhoneDownloadsView @JvmOverloads constructor(
             return HeaderViewHolder(vb.root, vb.tvTitle, ::headerTitle)
         }
 
-        override fun onCreateItemViewHolder(parent: ViewGroup): RecyclerView.ViewHolder =
+        override fun onCreateItemViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
             Holder(ViewPhoneDownloadRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
         override fun onBindItem(holder: RecyclerView.ViewHolder, item: DownloadItem, payloads: List<Any>) =

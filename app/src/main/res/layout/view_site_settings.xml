@@ -16,11 +16,28 @@ In the TV site panel the focus does not leave its rows.
       android:id="@+id/llHeader"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:orientation="vertical"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
       android:paddingStart="@dimen/ds_space_menu_inset"
       android:paddingEnd="@dimen/ds_space_menu_inset"
       android:paddingTop="@dimen/ds_panel_padding_vertical"
       android:paddingBottom="@dimen/ds_panel_padding_vertical">
+
+    <!-- the TV panel only -->
+    <ImageView
+        android:id="@+id/ivHostIcon"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_marginEnd="13dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone"
+        tools:src="@drawable/look_start_icon" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
     <TextView
         style="@style/Widget.TVBro.Text.MenuItem"
@@ -75,6 +92,7 @@ In the TV site panel the focus does not leave its rows.
             tools:text="@string/connection_http_reason" />
       </LinearLayout>
     </LinearLayout>
+    </LinearLayout>
   </LinearLayout>
 
   <!-- the menu sheet: sliders (or the warning sign), the host and a chevron; opens the site sheet -->
@@ -96,7 +114,8 @@ In the TV site panel the focus does not leave its rows.
         android:layout_width="@dimen/ds_phone_site_menu_header_icon"
         android:layout_height="@dimen/ds_phone_site_menu_header_icon"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_site" />
+        android:src="@drawable/ic_site"
+        android:duplicateParentState="true" />
 
     <TextView
         android:id="@+id/tvMenuHost"
@@ -110,14 +129,16 @@ In the TV site panel the focus does not leave its rows.
         android:singleLine="true"
         android:ellipsize="end"
         android:importantForAccessibility="no"
-        tools:text="www.wikipedia.org" />
+        tools:text="www.wikipedia.org"
+        android:duplicateParentState="true" />
 
     <ImageView
         android:layout_width="@dimen/ds_phone_site_menu_header_icon"
         android:layout_height="@dimen/ds_phone_site_menu_header_icon"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_chevron_right"
-        app:tint="?attr/tbColorDsIcon" />
+        app:tint="?attr/tbColorDsIcon"
+        android:duplicateParentState="true" />
   </LinearLayout>
 
   <View
@@ -142,7 +163,8 @@ In the TV site panel the focus does not leave its rows.
       <ImageView
           style="@style/Widget.TVBro.MenuIcon"
           android:id="@+id/ivAdBlock"
-          android:src="@drawable/ic_ad_block" />
+          android:src="@drawable/ic_ad_block"
+        android:duplicateParentState="true" />
 
       <LinearLayout
           android:id="@+id/llAdBlockText"
@@ -150,7 +172,8 @@ In the TV site panel the focus does not leave its rows.
           android:layout_height="wrap_content"
           android:layout_weight="1"
           android:layout_marginStart="@dimen/ds_panel_icon_text"
-          android:orientation="vertical">
+          android:orientation="vertical"
+        android:duplicateParentState="true">
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuItem"
@@ -158,7 +181,8 @@ In the TV site panel the focus does not leave its rows.
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="?attr/tbColorDsInk"
-            android:text="@string/ad_blocking" />
+            android:text="@string/ad_blocking"
+        android:duplicateParentState="true" />
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuCaption"
@@ -167,7 +191,8 @@ In the TV site panel the focus does not leave its rows.
             android:layout_height="wrap_content"
             android:textColor="?attr/tbColorDsInk"
             android:singleLine="true"
-            tools:text="12 blocked on this page" />
+            tools:text="12 blocked on this page"
+        android:duplicateParentState="true" />
       </LinearLayout>
 
       <TextView
@@ -178,7 +203,15 @@ In the TV site panel the focus does not leave its rows.
           android:layout_marginStart="@dimen/ds_panel_icon_text"
           android:fontFamily="sans-serif-medium"
           android:textColor="?attr/tbColorDsInk"
-          tools:text="@string/state_on" />
+          tools:text="@string/state_on"
+        android:duplicateParentState="true" />
+
+      <!-- the TV panel shows it instead of the word -->
+      <androidx.appcompat.widget.SwitchCompat
+          style="@style/Widget.TVBro.SettingsSwitch"
+          android:id="@+id/swAdBlock"
+          android:duplicateParentState="true"
+          android:visibility="gone" />
     </LinearLayout>
 
     <View style="@style/Widget.TVBro.MenuSeparator" />
@@ -194,7 +227,8 @@ In the TV site panel the focus does not leave its rows.
       <ImageView
           style="@style/Widget.TVBro.MenuIcon"
           android:id="@+id/ivPopups"
-          android:src="@drawable/ic_popups" />
+          android:src="@drawable/ic_popups"
+        android:duplicateParentState="true" />
 
       <LinearLayout
           android:id="@+id/llPopupsText"
@@ -202,7 +236,8 @@ In the TV site panel the focus does not leave its rows.
           android:layout_height="wrap_content"
           android:layout_weight="1"
           android:layout_marginStart="@dimen/ds_panel_icon_text"
-          android:orientation="vertical">
+          android:orientation="vertical"
+        android:duplicateParentState="true">
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuItem"
@@ -210,7 +245,10 @@ In the TV site panel the focus does not leave its rows.
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="?attr/tbColorDsInk"
-            android:text="@string/popups" />
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="@string/popups"
+        android:duplicateParentState="true" />
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuCaption"
@@ -219,7 +257,8 @@ In the TV site panel the focus does not leave its rows.
             android:layout_height="wrap_content"
             android:textColor="?attr/tbColorDsInk"
             android:singleLine="true"
-            tools:text="2 blocked on this page" />
+            tools:text="2 blocked on this page"
+        android:duplicateParentState="true" />
       </LinearLayout>
 
       <TextView
@@ -233,12 +272,14 @@ In the TV site panel the focus does not leave its rows.
           android:textColor="?attr/tbColorDsInk"
           android:singleLine="true"
           android:ellipsize="end"
-          tools:text="Block dialogs" />
+          tools:text="Block dialogs"
+        android:duplicateParentState="true" />
 
       <ImageView
           style="@style/Widget.TVBro.MenuIcon"
           android:id="@+id/ivPopupsChevron"
-          android:src="@drawable/ic_chevron_right" />
+          android:src="@drawable/ic_chevron_right"
+        android:duplicateParentState="true" />
     </LinearLayout>
 
     <View
@@ -257,7 +298,8 @@ In the TV site panel the focus does not leave its rows.
       <ImageView
           style="@style/Widget.TVBro.MenuIcon"
           android:id="@+id/ivSiteView"
-          android:src="@drawable/ic_site_view" />
+          android:src="@drawable/ic_site_view"
+        android:duplicateParentState="true" />
 
       <LinearLayout
           android:id="@+id/llSiteViewText"
@@ -265,7 +307,8 @@ In the TV site panel the focus does not leave its rows.
           android:layout_height="wrap_content"
           android:layout_weight="1"
           android:layout_marginStart="@dimen/ds_panel_icon_text"
-          android:orientation="vertical">
+          android:orientation="vertical"
+        android:duplicateParentState="true">
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuItem"
@@ -273,7 +316,8 @@ In the TV site panel the focus does not leave its rows.
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="?attr/tbColorDsInk"
-            android:text="@string/site_view" />
+            android:text="@string/site_view"
+        android:duplicateParentState="true" />
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuCaption"
@@ -282,7 +326,8 @@ In the TV site panel the focus does not leave its rows.
             android:layout_height="wrap_content"
             android:textColor="?attr/tbColorDsInk"
             android:singleLine="true"
-            tools:text="@string/site_view_default" />
+            tools:text="@string/site_view_default"
+        android:duplicateParentState="true" />
       </LinearLayout>
 
       <TextView
@@ -296,12 +341,14 @@ In the TV site panel the focus does not leave its rows.
           android:textColor="?attr/tbColorDsInk"
           android:singleLine="true"
           android:ellipsize="end"
-          tools:text="Desktop" />
+          tools:text="Desktop"
+        android:duplicateParentState="true" />
 
       <ImageView
           style="@style/Widget.TVBro.MenuIcon"
           android:id="@+id/ivSiteViewChevron"
-          android:src="@drawable/ic_chevron_right" />
+          android:src="@drawable/ic_chevron_right"
+        android:duplicateParentState="true" />
     </LinearLayout>
 
     <View
@@ -321,7 +368,8 @@ In the TV site panel the focus does not leave its rows.
       <ImageView
           style="@style/Widget.TVBro.MenuIcon"
           android:id="@+id/ivPlayer"
-          android:src="@drawable/ic_play_circle" />
+          android:src="@drawable/ic_play_circle"
+        android:duplicateParentState="true" />
 
       <LinearLayout
           android:id="@+id/llPlayerText"
@@ -329,7 +377,8 @@ In the TV site panel the focus does not leave its rows.
           android:layout_height="wrap_content"
           android:layout_weight="1"
           android:layout_marginStart="@dimen/ds_panel_icon_text"
-          android:orientation="vertical">
+          android:orientation="vertical"
+        android:duplicateParentState="true">
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuItem"
@@ -337,7 +386,8 @@ In the TV site panel the focus does not leave its rows.
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="?attr/tbColorDsInk"
-            android:text="@string/settings_video_player" />
+            android:text="@string/settings_video_player"
+        android:duplicateParentState="true" />
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuCaption"
@@ -346,7 +396,8 @@ In the TV site panel the focus does not leave its rows.
             android:layout_height="wrap_content"
             android:textColor="?attr/tbColorDsInk"
             android:singleLine="true"
-            tools:text="@string/site_view_default" />
+            tools:text="@string/site_view_default"
+        android:duplicateParentState="true" />
       </LinearLayout>
 
       <TextView
@@ -360,12 +411,14 @@ In the TV site panel the focus does not leave its rows.
           android:textColor="?attr/tbColorDsInk"
           android:singleLine="true"
           android:ellipsize="end"
-          tools:text="TV Bro" />
+          tools:text="TV Bro"
+        android:duplicateParentState="true" />
 
       <ImageView
           style="@style/Widget.TVBro.MenuIcon"
           android:id="@+id/ivPlayerChevron"
-          android:src="@drawable/ic_chevron_right" />
+          android:src="@drawable/ic_chevron_right"
+        android:duplicateParentState="true" />
     </LinearLayout>
   </LinearLayout>
 
@@ -388,7 +441,8 @@ In the TV site panel the focus does not leave its rows.
     <ImageView
         style="@style/Widget.TVBro.MenuIcon"
         android:id="@+id/ivClearData"
-        android:src="@drawable/ic_delete" />
+        android:src="@drawable/ic_delete"
+        android:duplicateParentState="true" />
 
     <LinearLayout
         android:id="@+id/llClearDataText"
@@ -396,7 +450,8 @@ In the TV site panel the focus does not leave its rows.
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="@dimen/ds_panel_icon_text"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:duplicateParentState="true">
 
       <TextView
           style="@style/Widget.TVBro.Text.MenuItem"
@@ -404,7 +459,8 @@ In the TV site panel the focus does not leave its rows.
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:textColor="?attr/tbColorDsInk"
-          android:text="@string/clear_site_data" />
+          android:text="@string/clear_site_data"
+        android:duplicateParentState="true" />
 
       <TextView
           style="@style/Widget.TVBro.Text.MenuCaption"
@@ -413,7 +469,8 @@ In the TV site panel the focus does not leave its rows.
           android:layout_height="wrap_content"
           android:textColor="?attr/tbColorDsInk"
           android:singleLine="true"
-          android:text="@string/clear_site_data_caption" />
+          android:text="@string/clear_site_data_caption"
+        android:duplicateParentState="true" />
     </LinearLayout>
   </LinearLayout>
 </merge>

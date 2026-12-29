@@ -1,37 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A row of a menu or panel: no fill (the menu shows through), pressed, focused (with the focus outline), selected -->
+<!-- Строка списка: в покое почти прозрачная, под пультом светится -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-        </shape>
+    <layer-list android:paddingMode="stack">
+        <item android:left="-42dp" android:top="-42dp" android:right="-42dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_pill" />
+        <item><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
     </item>
     <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-            <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline" />
-        </shape>
+    <layer-list android:paddingMode="stack">
+        <item android:left="-42dp" android:top="-42dp" android:right="-42dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_pill" />
+        <item><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
     </item>
     <item android:state_hovered="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-            <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline" />
-        </shape>
+    <layer-list android:paddingMode="stack">
+        <item android:left="-42dp" android:top="-42dp" android:right="-42dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_pill" />
+        <item><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
     </item>
     <item android:state_activated="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlSelected" />
-        </shape>
+    <shape android:shape="rectangle"><corners android:topLeftRadius="@dimen/look_radius_row" android:topRightRadius="@dimen/look_radius_row" android:bottomLeftRadius="@dimen/look_radius_row" android:bottomRightRadius="@dimen/look_radius_row" /><solid android:color="@color/look_selected" /></shape>
     </item>
     <item android:state_selected="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlSelected" />
-        </shape>
+    <shape android:shape="rectangle"><corners android:topLeftRadius="@dimen/look_radius_row" android:topRightRadius="@dimen/look_radius_row" android:bottomLeftRadius="@dimen/look_radius_row" android:bottomRightRadius="@dimen/look_radius_row" /><solid android:color="@color/look_selected" /></shape>
     </item>
-    <!-- at rest the row has the color of its menu or section -->
     <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@android:color/transparent" />
-        </shape>
+    <shape android:shape="rectangle"><corners android:topLeftRadius="@dimen/look_radius_row" android:topRightRadius="@dimen/look_radius_row" android:bottomLeftRadius="@dimen/look_radius_row" android:bottomRightRadius="@dimen/look_radius_row" /><solid android:color="@color/look_row" /></shape>
     </item>
 </selector>

@@ -14,7 +14,6 @@ Every button stays focusable (dimmed when it can not act), so the number of pres
       style="@style/Widget.TVBro.ImageButton.Ds.Standalone"
       android:id="@+id/ibMenu"
       android:src="@drawable/ic_close"
-      android:nextFocusDown="@+id/vTabs"
       android:focusableInTouchMode="true"
       android:contentDescription="@string/close_application" />
 
@@ -27,22 +26,21 @@ Every button stays focusable (dimmed when it can not act), so the number of pres
   <com.phlox.tvwebbrowser.activity.main.view.AddressFieldLayout
       android:id="@+id/llAddress"
       android:layout_width="0dp"
-      android:layout_height="match_parent"
+      android:layout_height="38dp"
       android:layout_weight="1"
-      android:layout_marginStart="@dimen/ds_space_gutter"
+      android:layout_marginStart="@dimen/look_gap"
+      android:layout_marginEnd="@dimen/look_gap"
       android:orientation="horizontal"
-      android:background="@drawable/ds_address_field_bg"
-      android:padding="@dimen/ds_border_hairline">
+      android:gravity="center_vertical"
+      android:clipChildren="false"
+      android:background="@drawable/ds_address_field_bg">
 
     <!-- sliders, or a warning sign on a page without a secure connection -->
     <ImageButton
         style="@style/Widget.TVBro.ImageButton.Ds.Field"
         android:id="@+id/ibSite"
         android:src="@drawable/ic_site"
-        android:nextFocusDown="@+id/vTabs"
         android:contentDescription="@string/site_settings" />
-
-    <View style="@style/Widget.TVBro.FieldDivider" />
 
     <FrameLayout
         android:id="@+id/flUrl"
@@ -51,7 +49,6 @@ Every button stays focusable (dimmed when it can not act), so the number of pres
         android:layout_weight="1"
         android:focusable="true"
         android:clickable="true"
-        android:nextFocusDown="@+id/vTabs"
         android:contentDescription="@string/url_prompt">
 
       <!-- focusable only while the address is edited: the address around it is the focus stop -->
@@ -70,22 +67,24 @@ Every button stays focusable (dimmed when it can not act), so the number of pres
           android:singleLine="true"
           android:focusable="false"
           android:focusableInTouchMode="false"
-          android:nextFocusDown="@+id/vTabs"
           android:imeOptions="actionSearch|flagNoExtractUi"
           android:hint="@string/url_prompt"
           android:inputType="textFilter|textNoSuggestions|textUri"
           android:importantForAutofill="no" />
     </FrameLayout>
 
-    <View
-        style="@style/Widget.TVBro.FieldDivider"
-        android:id="@+id/vVoiceSearchDivider" />
+    <!-- звёздочка: добавить страницу в закладки, на добавленной закрашена -->
+    <ImageButton
+        style="@style/Widget.TVBro.ImageButton.Ds.Field"
+        android:id="@+id/ibStar"
+        android:background="@drawable/ds_control_bg"
+        android:src="@drawable/ic_favorites"
+        android:contentDescription="@string/bookmark_this_page" />
 
     <ImageButton
         style="@style/Widget.TVBro.ImageButton.Ds.Field"
         android:id="@+id/ibVoiceSearch"
         android:src="@drawable/ic_voice_search"
-        android:nextFocusDown="@+id/vTabs"
         android:contentDescription="@string/voice_search" />
   </com.phlox.tvwebbrowser.activity.main.view.AddressFieldLayout>
 
@@ -99,7 +98,6 @@ Every button stays focusable (dimmed when it can not act), so the number of pres
         style="@style/Widget.TVBro.ImageButton.Ds.Segment"
         android:id="@+id/ibMore"
         android:src="@drawable/ic_more_vert"
-        android:nextFocusDown="@+id/vTabs"
         android:contentDescription="@string/more_actions" />
   </LinearLayout>
 </merge>

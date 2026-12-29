@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Большая кнопка меню -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+    <layer-list android:paddingMode="stack">
+        <item android:left="-42dp" android:top="-42dp" android:right="-42dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_pill" />
+        <item><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
+    </item>
+    <item android:state_hovered="true">
+    <layer-list android:paddingMode="stack">
+        <item android:left="-42dp" android:top="-42dp" android:right="-42dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_pill" />
+        <item><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
+    </item>
+    <item>
+    <shape android:shape="rectangle"><corners android:radius="18dp" /><solid android:color="@color/look_selected" /></shape>
+    </item>
+</selector>

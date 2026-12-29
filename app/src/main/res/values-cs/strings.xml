@@ -52,7 +52,6 @@
     <string name="downloads_notifications_description">Oznámení o stavu stahování</string>
     <string name="auto_check_for_updates">Automaticky kontrolovat aktualizace</string>
     <string name="update">Aktualizovat</string>
-    <string name="web_browser_optimized_for_tvs">Webový prohlížeč optimalizovaný pro televizory</string>
     <string name="warning">Upozornění</string>
     <string name="err_webview_can_not_link">Nelze se propojit s komponentou WebView. Zkuste nejprve nainstalovat Android System WebView.</string>
     <string name="open_a_new_tab_here">Otevřít zde novou kartu</string>
@@ -81,7 +80,6 @@
     <string name="incognito_mode">Anonymní režim</string>
     <string name="incognito_mode_hint">Nyní můžete prohlížet soukromě a ostatní lidé, kteří toto zařízení používají, neuvidí vaši aktivitu. TV Bro nebude ukládat historii prohlížení, soubory cookie a data webů ani informace zadané do formulářů.\n\nStažené soubory a záložky se však uloží. Vaše aktivita může být stále viditelná pro navštěvované weby, vaši organizaci nebo poskytovatele internetových služeb.</string>
     <string name="don_t_show_again">Znovu nezobrazovat</string>
-    <string name="why_icon_changed">Proč se změnila ikona?</string>
     <string name="block_popups">Blokování vyskakovacích oken</string>
     <string name="block_popups_s">Blokování vyskakovacích oken (%s)</string>
     <string name="popup_dialog_blocked">Vyskakovací dialog zablokován</string>
@@ -348,7 +346,6 @@
     <string name="filter_other">Ostatní</string>
     <string name="open">Otevřít</string>
     <string name="copy_link">Kopírovat odkaz</string>
-    <string name="show_in_all_downloads">Zobrazit ve všech stahováních</string>
     <string name="download_again">Stáhnout znovu</string>
     <string name="pause">Pozastavit</string>
     <string name="play">Přehrát</string>

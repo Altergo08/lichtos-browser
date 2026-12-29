@@ -16,6 +16,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.phlox.tvwebbrowser.AppContext
 import com.phlox.tvwebbrowser.Config
@@ -57,7 +58,11 @@ class ActionBar @JvmOverloads constructor(
         fun search(text: String)
         /** Opens the [url] as it is (a suggestion of the history) */
         fun openUrl(url: String)
+        /** A page of the suggestions was chosen */
+        fun openSuggestedPage(url: String) = openUrl(url)
         fun onUrlInputDone()
+        /** «Вниз» с панели; @return false, если под панелью есть куда встать самому пульту */
+        fun onDownFromBar(): Boolean = false
     }
 
     /** The state the buttons show, kept for buttons built again ([setLayout]) */
@@ -140,7 +145,7 @@ class ActionBar @JvmOverloads constructor(
         if (!editing) return
         stopEditing(submitted = true)
         when (row) {
-            is AddressSuggestions.Row.Page -> callback?.openUrl(row.url)
+            is AddressSuggestions.Row.Page -> callback?.openSuggestedPage(row.url)
             is AddressSuggestions.Row.Search -> callback?.search(row.text)
         }
         callback?.onUrlInputDone()
@@ -165,9 +170,6 @@ class ActionBar @JvmOverloads constructor(
         view.onOpen = ::openSuggestion
         view.onFill = ::fillSuggestion
     }
-
-    /** The address field, which the suggestions are under */
-    val addressField: View get() = vb.llAddress
 
     /** Typing on a keyboard while the field is focused starts the editing with the typed character */
     private val addressFieldKeyListener = OnKeyListener { _, _, keyEvent ->
@@ -222,14 +224,10 @@ class ActionBar @JvmOverloads constructor(
             }
         }
 
-        //the groups and the address field clip their buttons to the rounded border
-        vb.llNavigation.clipToOutline = true
-        vb.llFunctions.clipToOutline = true
-        vb.llAddress.clipToOutline = true
+        vb.ibStar.setOnClickListener { callback?.onAction(BrowserAction.BOOKMARK_PAGE) }
 
-        if (Utils.isFireTV(context)) {
+        if (!Utils.hasVoiceInput(context)) {
             vb.ibVoiceSearch.visibility = GONE
-            vb.vVoiceSearchDivider.visibility = GONE
         } else {
             vb.ibVoiceSearch.setOnClickListener { callback?.onAction(BrowserAction.VOICE_SEARCH) }
         }
@@ -274,8 +272,7 @@ class ActionBar @JvmOverloads constructor(
         //⋮ stays the last view of its group
         while (vb.llFunctions.childCount > 1) vb.llFunctions.removeViewAt(0)
         fill(vb.llFunctions, end, iconOf, titleOf)
-        if (end.isNotEmpty()) vb.llFunctions.addView(separator(), vb.llFunctions.childCount - 1)
-        if (lastFocused != null && lastFocused !in listOf(vb.ibMenu, vb.ibSite, vb.flUrl, vb.ibVoiceSearch, vb.ibMore) &&
+        if (lastFocused != null && lastFocused !in listOf(vb.ibMenu, vb.ibSite, vb.flUrl, vb.ibStar, vb.ibVoiceSearch, vb.ibMore) &&
                 buttons.values.none { it.button === lastFocused }) {
             lastFocused = null
         }
@@ -285,24 +282,22 @@ class ActionBar @JvmOverloads constructor(
             val child = getChildAt(i)
             if (!child.isVisible) continue
             (child.layoutParams as MarginLayoutParams).marginStart =
-                if (first) 0 else resources.getDimensionPixelSize(R.dimen.ds_space_gutter)
+                if (first) 0 else resources.getDimensionPixelSize(R.dimen.look_gap)
             first = false
         }
         showState()
         focusedAction?.let { buttons[it]?.button?.requestFocus() }
     }
 
-    /** Adds the buttons of the [actions] to the [group], separators between them */
+    /** Adds the buttons of the [actions] to the [group] */
     private fun fill(group: LinearLayout, actions: List<BrowserAction>, iconOf: (BrowserAction) -> Int,
                      titleOf: (BrowserAction) -> String) {
         val inflater = LayoutInflater.from(context)
-        actions.forEachIndexed { i, action ->
-            if (i > 0) group.addView(separator(), group.childCount - (if (group === vb.llFunctions) 1 else 0))
+        for (action in actions) {
             val root = inflater.inflate(R.layout.view_bar_button, group, false)
             val button = root.findViewById<ImageButton>(R.id.ibAction)
             //each button its own id, so the focus can find it again
             button.id = generateViewId()
-            button.nextFocusDownId = R.id.vTabs
             button.setImageResource(iconOf(action))
             button.contentDescription = titleOf(action)
             button.setOnClickListener {
@@ -312,8 +307,6 @@ class ActionBar @JvmOverloads constructor(
             buttons[action] = BarButton(root, button, root.findViewById(R.id.tvBadge))
         }
     }
-
-    private fun separator(): View = LayoutInflater.from(context).inflate(R.layout.view_bar_separator, this, false)
 
     /** The state of the page and the browser on the buttons there are */
     private fun showState() {
@@ -375,9 +368,34 @@ class ActionBar @JvmOverloads constructor(
      */
     private val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, newFocus ->
         vb.llAddress.addressFocused = vb.flUrl.hasFocus()
+        showPicked()
         if (tracksFocus && newFocus != null && isDescendant(newFocus)) {
             lastFocused = if (newFocus == vb.etUrl) vb.flUrl else newFocus
         }
+    }
+
+    /** Под пультом адресная строка светлая, поэтому всё внутри неё темнеет; во время набора она снова тёмная */
+    private fun showPicked() {
+        val picked = vb.flUrl.hasFocus() && !editing
+        val ink = ContextCompat.getColor(context, R.color.look_focus_ink)
+        vb.etUrl.setTextColor(if (picked) ink else ContextCompat.getColor(context, R.color.look_white))
+        vb.etUrl.setHintTextColor(if (picked) ink else ContextCompat.getColor(context, R.color.look_mute))
+        for (button in listOf(vb.ibSite, vb.ibStar, vb.ibVoiceSearch)) {
+            if (picked) button.setColorFilter(ink) else button.clearColorFilter()
+        }
+        if (!editing) showAddress()
+    }
+
+    /** «Вниз» уходит с панели на страницу под ней */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (super.dispatchKeyEvent(event)) return true
+        if (event.keyCode != KeyEvent.KEYCODE_DPAD_DOWN || event.action != KeyEvent.ACTION_DOWN || editing) return false
+        return callback?.onDownFromBar() == true
+    }
+
+    /** Страница уже в закладках: звёздочка закрашена */
+    fun setBookmarked(bookmarked: Boolean) {
+        vb.ibStar.setImageResource(if (bookmarked) R.drawable.ic_star else R.drawable.ic_favorites)
     }
 
     private fun isDescendant(view: View): Boolean {
@@ -440,14 +458,28 @@ class ActionBar @JvmOverloads constructor(
     fun setSiteState(host: String, connection: SiteConnection) {
         vb.ibSite.showSiteConnection(host, connection)
         vb.ibSite.imageAlpha = if (host.isNotEmpty()) OPAQUE else DIMMED
+        vb.ibStar.imageAlpha = vb.ibSite.imageAlpha
     }
 
+    /** Полный адрес страницы; пока его не правят, в строке он показан коротко ([AddressText]) */
+    private var address = ""
+
     fun setAddressBoxText(text: String) {
-        val newText = if (text == Config.HOME_PAGE_URL || text == HomePageUrl.BLANK_PAGE_URL) "" else text
-        if (vb.etUrl.text.toString() != newText) {
-            vb.etUrl.setText(newText)
-        }
+        address = if (text == Config.HOME_PAGE_URL || text == Config.HOME_URL_ALIAS || text == HomePageUrl.BLANK_PAGE_URL) "" else text
+        if (editing) vb.etUrl.setText(address) else showAddress()
     }
+
+    private fun showAddress() {
+        val picked = vb.flUrl.hasFocus()
+        val soft = if (picked) R.color.look_focus_ink_soft else R.color.look_mute
+        val shown = AddressText.pretty(address, ContextCompat.getColor(context, soft))
+        //тот же текст в тех же цветах не ставим заново: поле мигало бы
+        if (vb.etUrl.text.toString() == shown.toString() && shownPicked == picked) return
+        shownPicked = picked
+        vb.etUrl.setText(shown)
+    }
+
+    private var shownPicked = false
 
     /** The user is editing the address */
     fun isEditingAddress(): Boolean = editing
@@ -460,7 +492,9 @@ class ActionBar @JvmOverloads constructor(
         if (editing) return
         editing = true
         pointerInEditing = false
-        textBeforeEditing = vb.etUrl.text.toString()
+        textBeforeEditing = address
+        vb.etUrl.setText(address)
+        showPicked()
         vb.llAddress.isActivated = true
         vb.etUrl.isFocusable = true
         vb.etUrl.isFocusableInTouchMode = true
@@ -489,15 +523,21 @@ class ActionBar @JvmOverloads constructor(
         suggestions?.stop()
         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(vb.etUrl.windowToken, 0)
-        if (!submitted) {
-            vb.etUrl.setText(textBeforeEditing)
-        }
+        //отправленный текст остаётся в строке, пока страница не скажет свой адрес
+        if (!submitted) vb.etUrl.setText(textBeforeEditing)
         vb.llAddress.isActivated = false
         if (vb.etUrl.hasFocus()) {
             vb.flUrl.requestFocus()
         }
         vb.etUrl.isFocusable = false
         vb.etUrl.isFocusableInTouchMode = false
+        if (!submitted) showPicked()
+    }
+
+    /** Набор адреса или поиска начинается сразу, с чистой строки (поле поиска стартовой) */
+    fun startSearch() {
+        vb.flUrl.requestFocus()
+        startEditing(selectAllLater = true)
     }
 
     /** Stops editing the address without using it */

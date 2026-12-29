@@ -176,7 +176,8 @@ the QR code with the short address, and what can be sent, the state of the conne
             style="@style/Widget.TVBro.MenuIcon"
             android:layout_width="@dimen/ds_size_icon_toolbar"
             android:layout_height="@dimen/ds_size_icon_toolbar"
-            android:src="@drawable/ic_refresh" />
+            android:src="@drawable/ic_refresh"
+        android:duplicateParentState="true" />
 
         <TextView
             style="@style/Widget.TVBro.Text.MenuItem"
@@ -185,7 +186,8 @@ the QR code with the short address, and what can be sent, the state of the conne
             android:layout_marginStart="@dimen/ds_downloads_header_icon_text"
             android:fontFamily="sans-serif-medium"
             android:textColor="?attr/tbColorDsInk"
-            android:text="@string/send_new_link" />
+            android:text="@string/send_new_link"
+        android:duplicateParentState="true" />
       </LinearLayout>
     </LinearLayout>
   </LinearLayout>

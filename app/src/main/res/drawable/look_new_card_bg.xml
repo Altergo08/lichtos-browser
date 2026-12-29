@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Карточка «Новая вкладка» в сетке: только контур -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/look_tile_bg" />
+    <item><shape android:shape="rectangle"><corners android:radius="@dimen/look_radius_tile" /><stroke android:width="1.5dp" android:color="@color/look_line" /></shape></item>
+</selector>

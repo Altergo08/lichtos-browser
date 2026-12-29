@@ -9,6 +9,9 @@
       android:id="@+id/svMenu"
       android:layout_width="@dimen/ds_bookmark_menu_width"
       android:layout_height="wrap_content"
+      android:padding="8dp"
+      android:clipChildren="false"
+      android:clipToPadding="false"
       android:background="@drawable/ds_menu_bg"
       android:elevation="4dp"
       android:clickable="true"
@@ -19,6 +22,7 @@
         android:id="@+id/llMenu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
         android:orientation="vertical" />
   </ScrollView>
 </merge>

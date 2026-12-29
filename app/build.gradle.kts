@@ -13,8 +13,8 @@ android {
     namespace = "com.phlox.tvwebbrowser"
 
     defaultConfig {
-        applicationId = "com.phlox.tvwebbrowser"
-        versionCode = 88
+        applicationId = "dev.altergo.tvweb"
+        versionCode = (project.findProperty("number") as String?)?.toInt() ?: 88
         versionName = "3.2.0"
     }
 
@@ -72,7 +72,6 @@ android {
         }
         create("foss") {
             dimension = "appstore"
-            applicationIdSuffix = ".foss"
             buildConfigField("Boolean", "BUILT_IN_AUTO_UPDATE", "false")
             pictureInPicture(true)
         }
@@ -92,6 +91,10 @@ android {
             buildConfigField("String", "WEB_ENGINE_CLASS",
                 "\"com.phlox.tvwebbrowser.webengine.webview.WebViewWebEngine\"")
         }
+    }
+
+    androidResources {
+        localeFilters += listOf("ru", "en")
     }
 
     buildFeatures {

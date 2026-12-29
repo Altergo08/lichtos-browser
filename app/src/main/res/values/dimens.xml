@@ -36,49 +36,49 @@
     half a dp. Text sizes are in sp like the other text sizes (sp = dp at the default font scale).
     -->
     <dimen name="ds_space_screen_x">16dp</dimen>
-    <dimen name="ds_space_screen_top">14dp</dimen>
+    <dimen name="ds_space_screen_top">11dp</dimen>
     <dimen name="ds_space_gutter">16dp</dimen>
     <dimen name="ds_space_icon_text">12dp</dimen>
     <dimen name="ds_space_menu_inset">18dp</dimen>
-    <dimen name="ds_space_tab_inset">12dp</dimen>
-    <dimen name="ds_size_chrome_control">49dp</dimen>
-    <dimen name="ds_size_toolbar_segment">56dp</dimen>
+    <dimen name="ds_space_tab_inset">11dp</dimen>
+    <dimen name="ds_size_chrome_control">38dp</dimen>
+    <dimen name="ds_size_toolbar_segment">42dp</dimen>
     <dimen name="ds_size_tab_width">200dp</dimen>
-    <dimen name="ds_size_tab_height">42dp</dimen>
-    <dimen name="ds_size_tab_menu_width">210dp</dimen>
+    <dimen name="ds_size_tab_height">38dp</dimen>
+    <dimen name="ds_size_tab_menu_width">250dp</dimen>
     <!-- the ⋮ menu of the TV bar: its longest label (German, French) whole -->
-    <dimen name="ds_size_more_menu_width">260dp</dimen>
-    <dimen name="ds_size_menu_row">37dp</dimen>
+    <dimen name="ds_size_more_menu_width">320dp</dimen>
+    <dimen name="ds_size_menu_row">39dp</dimen>
     <dimen name="ds_size_icon_toolbar">24dp</dimen>
-    <dimen name="ds_size_icon_menu">18dp</dimen>
-    <dimen name="ds_size_favicon_tab">24dp</dimen>
+    <dimen name="ds_size_icon_menu">20dp</dimen>
+    <dimen name="ds_size_favicon_tab">20dp</dimen>
     <dimen name="ds_size_badge_height">14dp</dimen>
     <dimen name="ds_size_badge_min_width">16dp</dimen>
     <dimen name="ds_size_toast_height">48dp</dimen>
     <dimen name="ds_size_toast_min_width">370dp</dimen>
-    <dimen name="ds_radius_control">6dp</dimen>
-    <dimen name="ds_radius_lg">8dp</dimen>
+    <dimen name="ds_radius_control">10dp</dimen>
+    <dimen name="ds_radius_lg">17dp</dimen>
     <dimen name="ds_border_hairline">1dp</dimen>
     <dimen name="ds_border_selected">1.5dp</dimen>
     <!-- The outline of a focused control (the focused fills of the light theme are almost invisible) -->
     <dimen name="ds_focus_outline">1.5dp</dimen>
-    <dimen name="ds_text_address">18sp</dimen>
+    <dimen name="ds_text_address">16sp</dimen>
     <dimen name="ds_text_toast">18sp</dimen>
-    <dimen name="ds_text_menu_item">14sp</dimen>
-    <dimen name="ds_text_tab_title">12sp</dimen>
+    <dimen name="ds_text_menu_item">15sp</dimen>
+    <dimen name="ds_text_tab_title">14sp</dimen>
     <dimen name="ds_text_badge">9sp</dimen>
     <!-- Paddings that give icons of any intrinsic size the board size in fixed size buttons -->
-    <dimen name="ds_toolbar_icon_padding_horizontal">16dp</dimen>
-    <dimen name="ds_toolbar_icon_padding_vertical">12dp</dimen>
-    <dimen name="ds_close_icon_padding">10dp</dimen>
+    <dimen name="ds_toolbar_icon_padding_horizontal">10dp</dimen>
+    <dimen name="ds_toolbar_icon_padding_vertical">10dp</dimen>
+    <dimen name="ds_close_icon_padding">9dp</dimen>
     <dimen name="ds_field_icon_padding_horizontal">17dp</dimen>
     <dimen name="ds_field_icon_padding_vertical">13dp</dimen>
     <dimen name="ds_field_divider_height">28dp</dimen>
-    <dimen name="ds_space_field_inset">12dp</dimen>
+    <dimen name="ds_space_field_inset">10dp</dimen>
     <dimen name="ds_badge_margin_top">6dp</dimen>
     <dimen name="ds_badge_margin_end">5dp</dimen>
     <dimen name="ds_badge_padding_horizontal">4dp</dimen>
-    <dimen name="ds_site_panel_width">330dp</dimen>
+    <dimen name="ds_site_panel_width">378dp</dimen>
     <dimen name="ds_tab_menu_gap">-1dp</dimen>
     <dimen name="ds_tab_hint_offset_x">40dp</dimen>
     <dimen name="ds_tab_hint_offset_y">11dp</dimen>
@@ -158,8 +158,8 @@
     <dimen name="ds_phone_new_tab_icon_text">8dp</dimen>
     <dimen name="ds_text_phone_switcher_title">18sp</dimen>
     <dimen name="ds_tab_strip_margin_top">15dp</dimen>
-    <dimen name="ds_new_tab_button_gap">8dp</dimen>
-    <dimen name="ds_new_tab_icon_padding">10dp</dimen>
+    <dimen name="ds_new_tab_button_gap">5dp</dimen>
+    <dimen name="ds_new_tab_icon_padding">9dp</dimen>
     <dimen name="ds_site_panel_gap">7dp</dimen>
     <dimen name="ds_panel_row_height">54dp</dimen>
     <dimen name="ds_panel_padding_vertical">12dp</dimen>
@@ -171,7 +171,7 @@
     <dimen name="ds_size_icon_connection">13dp</dimen>
     <dimen name="ds_panel_connection_icon_text">6dp</dimen>
     <dimen name="ds_panel_value_max_width">140dp</dimen>
-    <dimen name="ds_text_menu_caption">11sp</dimen>
+    <dimen name="ds_text_menu_caption">12sp</dimen>
     <!-- the bookmarks panel of the TV bar -->
     <dimen name="ds_bookmarks_panel_width">380dp</dimen>
     <dimen name="ds_bookmarks_panel_margin_bottom">16dp</dimen>
@@ -188,7 +188,7 @@
     <dimen name="ds_bookmark_icon">24dp</dimen>
     <dimen name="ds_bookmark_folder_indent">20dp</dimen>
     <dimen name="ds_bookmark_options_margin">6dp</dimen>
-    <dimen name="ds_bookmark_menu_width">230dp</dimen>
+    <dimen name="ds_bookmark_menu_width">280dp</dimen>
     <!-- downloads: the panel of the TV bar, the TV screen of all downloads, the phone page -->
     <dimen name="ds_downloads_panel_width">380dp</dimen>
     <dimen name="ds_videos_panel_width">440dp</dimen>
@@ -279,16 +279,16 @@
     <dimen name="ds_text_phone_caption">13sp</dimen>
 
     <!-- the settings screens: the TV screen (the sizes of rows are also theme attributes, see attrs.xml) -->
-    <dimen name="ds_settings_row_min_height">52dp</dimen>
-    <dimen name="ds_settings_row_padding">16dp</dimen>
-    <dimen name="ds_settings_row_margin">8dp</dimen>
+    <dimen name="ds_settings_row_min_height">46dp</dimen>
+    <dimen name="ds_settings_row_padding">14dp</dimen>
+    <dimen name="ds_settings_row_margin">0dp</dimen>
     <dimen name="ds_settings_row_gap">16dp</dimen>
-    <dimen name="ds_settings_row_vertical_padding">8dp</dimen>
+    <dimen name="ds_settings_row_vertical_padding">7dp</dimen>
     <dimen name="ds_settings_key_row_min_height">44dp</dimen>
-    <dimen name="ds_settings_control_height">40dp</dimen>
-    <dimen name="ds_text_settings_title">14sp</dimen>
-    <dimen name="ds_text_settings_summary">12sp</dimen>
-    <dimen name="ds_text_settings_group">11sp</dimen>
+    <dimen name="ds_settings_control_height">34dp</dimen>
+    <dimen name="ds_text_settings_title">15sp</dimen>
+    <dimen name="ds_text_settings_summary">12.5sp</dimen>
+    <dimen name="ds_text_settings_group">13.5sp</dimen>
     <dimen name="ds_text_settings_card_title">18sp</dimen>
     <dimen name="ds_text_settings_tag">11sp</dimen>
     <dimen name="ds_settings_summary_gap">2dp</dimen>
@@ -318,9 +318,9 @@
     <dimen name="ds_settings_slider_value_width">48dp</dimen>
     <dimen name="ds_settings_key_height">24dp</dimen>
     <dimen name="ds_settings_key_padding">8dp</dimen>
-    <dimen name="ds_settings_switch_width">36dp</dimen>
-    <dimen name="ds_settings_switch_height">20dp</dimen>
-    <dimen name="ds_settings_switch_thumb">14dp</dimen>
+    <dimen name="ds_settings_switch_width">44dp</dimen>
+    <dimen name="ds_settings_switch_height">25dp</dimen>
+    <dimen name="ds_settings_switch_thumb">19dp</dimen>
     <dimen name="ds_settings_switch_thumb_inset">3dp</dimen>
     <dimen name="ds_settings_slider_thumb_focus">26dp</dimen>
     <dimen name="ds_settings_slider_track">4dp</dimen>
@@ -454,4 +454,47 @@
     <!-- Who is watching: the tiles of the profiles -->
     <dimen name="ds_profile_tile_width">168dp</dimen>
     <dimen name="ds_profile_tile_icon">48dp</dimen>
+    <!-- Вид LichtOS -->
+    <dimen name="look_edge">16dp</dimen>
+    <dimen name="look_strip_height">46dp</dimen>
+    <dimen name="look_toolbar_height">54dp</dimen>
+    <dimen name="look_button">42dp</dimen>
+    <dimen name="look_gap">4dp</dimen>
+    <dimen name="look_page_gap">8dp</dimen>
+    <!-- заголовок группы строк: вровень со значками и текстом строк -->
+    <dimen name="look_group_side">13dp</dimen>
+    <dimen name="look_radius_toolbar">23dp</dimen>
+    <dimen name="look_radius_page">22dp</dimen>
+    <dimen name="look_radius_menu">26dp</dimen>
+    <dimen name="look_radius_group">17dp</dimen>
+    <dimen name="look_radius_row">6dp</dimen>
+    <dimen name="look_radius_tile">20dp</dimen>
+    <dimen name="look_row_gap">2.5dp</dimen>
+    <!-- строка подсказки под адресом -->
+    <dimen name="look_suggestion_height">42dp</dimen>
+    <dimen name="look_suggestion_title_max">520dp</dimen>
+    <!-- окошко сайта -->
+    <dimen name="look_panel_header_side">5dp</dimen>
+    <dimen name="look_panel_header_top">18dp</dimen>
+    <dimen name="look_panel_header_bottom">15dp</dimen>
+    <dimen name="look_panel_host_text">19sp</dimen>
+    <dimen name="look_panel_row_height">48dp</dimen>
+    <dimen name="look_panel_row_start">8dp</dimen>
+    <dimen name="look_panel_row_end">12dp</dimen>
+    <dimen name="look_panel_icon_text">11dp</dimen>
+    <dimen name="look_dot_size">26dp</dimen>
+    <dimen name="look_dot_padding">5.5dp</dimen>
+    <!-- большие экраны: список слева и длинный список справа -->
+    <dimen name="look_list_top">62dp</dimen>
+    <dimen name="look_list_start">280dp</dimen>
+    <dimen name="look_list_end">36dp</dimen>
+    <dimen name="look_list_bottom">30dp</dimen>
+    <dimen name="look_section_height">37dp</dimen>
+    <dimen name="look_library_button">34dp</dimen>
+    <dimen name="look_list_room">48dp</dimen>
+    <dimen name="look_list_top_filters">106dp</dimen>
+    <dimen name="look_card_gap">10dp</dimen>
+    <dimen name="look_restart_room">92dp</dimen>
+    <dimen name="look_rail_line_side">12dp</dimen>
+    <dimen name="look_rail_line_gap">6dp</dimen>
 </resources>

@@ -20,5 +20,6 @@
       android:textColor="?attr/tbColorDsInk"
       android:singleLine="true"
       tools:background="@drawable/ds_settings_key_bg"
-      tools:text="Search" />
+      tools:text="Search"
+        android:duplicateParentState="true" />
 </LinearLayout>

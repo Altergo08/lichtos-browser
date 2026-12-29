@@ -4,7 +4,6 @@ import org.junit.Assert.assertFalse
 import com.phlox.tvwebbrowser.activity.main.DownloadsNavigator.Action
 import com.phlox.tvwebbrowser.activity.main.DownloadsNavigator.Focus
 import com.phlox.tvwebbrowser.activity.main.DownloadsNavigator.Kind
-import com.phlox.tvwebbrowser.activity.main.DownloadsNavigator.Look
 import com.phlox.tvwebbrowser.activity.main.DownloadsNavigator.Screen
 import com.phlox.tvwebbrowser.browser.DownloadItem
 import com.phlox.tvwebbrowser.model.Download
@@ -27,7 +26,6 @@ class DownloadsNavigatorTest {
     private lateinit var screen: Screen
     private var focus: Focus? = null
     private val messages = ArrayList<String>()
-    private var shownAll: Long? = null
     private var clearAllAnswer: Boolean? = null
     private var clearAllRequest: DownloadsNavigator.ClearAllRequest? = null
     private val commandsLog = ArrayList<String>()
@@ -58,7 +56,7 @@ class DownloadsNavigatorTest {
         override fun freeSpace(): Long? = 12_000L
     }
 
-    private fun navigator(look: Look, deviceFiles: Boolean = true) = DownloadsNavigator(context, downloads, commands, device,
+    private fun navigator(deviceFiles: Boolean = true) = DownloadsNavigator(context, downloads, commands, device,
         CoroutineScope(Dispatchers.Unconfined), object : DownloadsNavigator.Host {
             override fun render(screen: Screen, focus: Focus?) {
                 this@DownloadsNavigatorTest.screen = screen
@@ -69,8 +67,7 @@ class DownloadsNavigatorTest {
                 clearAllRequest = request
                 clearAllAnswer?.let(onConfirm)
             }
-            override fun showAll(focusId: Long?) { shownAll = focusId }
-        }, look, deviceFiles)
+        }, deviceFiles)
 
     private fun item(id: Long, status: Int = Download.Status.DONE, name: String = "file$id.zip", time: Long = id * 1000,
                      url: String = "https://site.com/$name", mimeType: String? = null, resumable: Boolean = false,
@@ -84,7 +81,7 @@ class DownloadsNavigatorTest {
     /** The browser keeps the download service bound while a screen is shown */
     @Test
     fun theScreenTellsWhenItIsShownAndClosedOnce() {
-        val navigator = navigator(Look.SCREEN)
+        val navigator = navigator()
         navigator.start()
         navigator.start(focusId = 1)
         navigator.stop()
@@ -93,12 +90,11 @@ class DownloadsNavigatorTest {
     }
 
     @Test
-    fun panelShowsActiveDownloadsFirstThenTheLatestFive() {
+    fun activeDownloadsComeFirst() {
         downloads.value = listOf(item(8), item(7), item(6, Download.Status.IN_PROGRESS), item(5), item(4),
             item(3, Download.Status.PAUSED), item(2), item(1))
-        navigator(Look.PANEL).start()
-        assertEquals(listOf(6L, 3L, 8L, 7L, 5L), shownIds())
-        assertTrue(screen.filters.isEmpty())
+        navigator().start()
+        assertEquals(listOf(6L, 3L, 8L, 7L, 5L, 4L, 2L, 1L), shownIds())
         //focus starts on the first row
         assertEquals(Focus(null).key, focus!!.key)
         assertEquals(0, focus!!.index)
@@ -107,7 +103,7 @@ class DownloadsNavigatorTest {
     @Test
     fun theListFollowsTheDownloadsWithoutMovingTheFocus() {
         downloads.value = listOf(item(1))
-        val navigator = navigator(Look.SCREEN)
+        val navigator = navigator()
         navigator.start(focusId = 1)
         assertEquals(DownloadsNavigator.keyOf(1), focus!!.key)
         focus = null
@@ -123,7 +119,7 @@ class DownloadsNavigatorTest {
             item(2, name = "movie.mkv"),
             item(3, name = "notes", mimeType = "application/pdf"),
             item(4, name = "data.bin"))
-        val navigator = navigator(Look.SCREEN)
+        val navigator = navigator()
         navigator.start()
         assertEquals(listOf(Kind.APP, Kind.VIDEO, Kind.DOCUMENT, Kind.OTHER), screen.filters)
         assertNull(screen.filter)
@@ -151,7 +147,7 @@ class DownloadsNavigatorTest {
     }
 
     @Test
-    fun actionsFollowTheStateAndTheLook() {
+    fun actionsFollowTheState() {
         val done = item(1, name = "app.apk")
         val inProgress = item(2, Download.Status.IN_PROGRESS)
         val resumable = item(3, Download.Status.IN_PROGRESS, resumable = true)
@@ -159,29 +155,26 @@ class DownloadsNavigatorTest {
         val failed = item(5, Download.Status.FAILED)
         val blob = item(6, Download.Status.FAILED, url = "blob:https://site.com/123")
 
-        val panel = navigator(Look.PANEL)
-        assertEquals(listOf(Action.INSTALL, Action.OPEN_FOLDER, Action.COPY_LINK, Action.SHARE, Action.SHOW_IN_ALL,
-            Action.DELETE_FILE), panel.actionsOf(done))
-        assertEquals(listOf(Action.CANCEL, Action.COPY_LINK), panel.actionsOf(inProgress))
-        assertEquals(listOf(Action.PAUSE, Action.CANCEL, Action.COPY_LINK), panel.actionsOf(resumable))
-        assertEquals(listOf(Action.RESUME, Action.CANCEL, Action.COPY_LINK), panel.actionsOf(paused))
-        assertEquals(listOf(Action.DOWNLOAD_AGAIN, Action.COPY_LINK, Action.REMOVE_FROM_LIST), panel.actionsOf(failed))
-        assertEquals(listOf(Action.REMOVE_FROM_LIST), panel.actionsOf(blob))
-        assertEquals(listOf(Action.DOWNLOAD_AGAIN), panel.rowButtonsOf(failed))
-        assertEquals(listOf(Action.CANCEL), panel.rowButtonsOf(inProgress))
-        assertEquals(listOf(Action.RESUME, Action.CANCEL), panel.rowButtonsOf(paused))
+        val navigator = navigator()
+        assertEquals(listOf(Action.INSTALL, Action.OPEN_FOLDER, Action.COPY_LINK, Action.SHARE, Action.DOWNLOAD_AGAIN,
+            Action.REMOVE_FROM_LIST, Action.DELETE_FILE), navigator.actionsOf(done))
+        assertEquals(listOf(Action.CANCEL, Action.COPY_LINK), navigator.actionsOf(inProgress))
+        assertEquals(listOf(Action.PAUSE, Action.CANCEL, Action.COPY_LINK), navigator.actionsOf(resumable))
+        assertEquals(listOf(Action.RESUME, Action.CANCEL, Action.COPY_LINK), navigator.actionsOf(paused))
+        assertEquals(listOf(Action.DOWNLOAD_AGAIN, Action.COPY_LINK, Action.REMOVE_FROM_LIST), navigator.actionsOf(failed))
+        assertEquals(listOf(Action.REMOVE_FROM_LIST), navigator.actionsOf(blob))
+        //OK does it
+        assertTrue(navigator.rowButtonsOf(failed).isEmpty())
+        assertEquals(listOf(Action.CANCEL), navigator.rowButtonsOf(inProgress))
+        assertEquals(listOf(Action.RESUME, Action.CANCEL), navigator.rowButtonsOf(paused))
 
         assertEquals(listOf(Action.OPEN, Action.OPEN_FOLDER, Action.COPY_LINK, Action.SHARE, Action.DOWNLOAD_AGAIN,
-            Action.REMOVE_FROM_LIST, Action.DELETE_FILE), navigator(Look.SCREEN).actionsOf(item(7)))
-        assertEquals(listOf(Action.OPEN, Action.OPEN_FOLDER, Action.COPY_LINK, Action.SHARE, Action.DOWNLOAD_AGAIN,
-            Action.REMOVE_FROM_LIST, Action.DELETE_FILE), navigator(Look.PHONE).actionsOf(item(7)))
-        //the screen has no download again button on failed rows: OK does it
-        assertTrue(navigator(Look.SCREEN).rowButtonsOf(failed).isEmpty())
+            Action.REMOVE_FROM_LIST, Action.DELETE_FILE), navigator.actionsOf(item(7)))
     }
 
     @Test
     fun okOpensInstallsOrDownloadsAgain() {
-        val navigator = navigator(Look.SCREEN)
+        val navigator = navigator()
         assertEquals(Action.INSTALL, navigator.primaryAction(item(1, name = "app.apk")))
         assertEquals(Action.OPEN, navigator.primaryAction(item(2, name = "split.apks")))
         assertEquals(Action.DOWNLOAD_AGAIN, navigator.primaryAction(item(3, Download.Status.CANCELLED)))
@@ -195,7 +188,7 @@ class DownloadsNavigatorTest {
     @Test
     fun aFileThatIsGoneIsReported() {
         downloads.value = listOf(item(1).copy(filepath = ""))
-        val navigator = navigator(Look.SCREEN)
+        val navigator = navigator()
         navigator.start()
         navigator.perform(screen.items[0], Action.OPEN)
         assertEquals(listOf(context.getString(com.phlox.tvwebbrowser.R.string.file_not_found)), messages)
@@ -204,7 +197,7 @@ class DownloadsNavigatorTest {
     @Test
     fun removingARowFocusesTheNextOne() {
         downloads.value = listOf(item(3), item(2), item(1))
-        val navigator = navigator(Look.SCREEN)
+        val navigator = navigator()
         navigator.start()
         navigator.perform(screen.items[1], Action.REMOVE_FROM_LIST)
         assertEquals(listOf(3L, 1L), shownIds())
@@ -221,7 +214,7 @@ class DownloadsNavigatorTest {
     @Test
     fun downloadingAgainReplacesAFailedRowOnly() {
         downloads.value = listOf(item(2, Download.Status.FAILED), item(1))
-        val navigator = navigator(Look.SCREEN)
+        val navigator = navigator()
         navigator.start()
         navigator.perform(screen.items[1], Action.DOWNLOAD_AGAIN)
         navigator.perform(screen.items[0], Action.DOWNLOAD_AGAIN)
@@ -233,7 +226,7 @@ class DownloadsNavigatorTest {
     fun clearAllKeepsTheActiveDownloadsAndTheFilesUnlessAsked() {
         downloads.value = listOf(item(4, Download.Status.PAUSED), item(3, Download.Status.FAILED),
             item(2, size = 300), item(1, Download.Status.IN_PROGRESS))
-        val navigator = navigator(Look.SCREEN)
+        val navigator = navigator()
         navigator.start()
         clearAllAnswer = false
         navigator.clearAll()
@@ -257,10 +250,8 @@ class DownloadsNavigatorTest {
     @Test
     fun theOtherActions() {
         downloads.value = listOf(item(2, Download.Status.PAUSED, resumable = true), item(1))
-        val navigator = navigator(Look.PANEL)
+        val navigator = navigator()
         navigator.start()
-        navigator.perform(screen.items[1], Action.SHOW_IN_ALL)
-        assertEquals(1L, shownAll)
         navigator.perform(screen.items[1], Action.COPY_LINK)
         navigator.perform(screen.items[0], Action.RESUME)
         navigator.perform(screen.items[0], Action.CANCEL)
@@ -279,7 +270,7 @@ class DownloadsNavigatorTest {
     /** The kids profile opens and installs its own downloads, but not the folder of all files nor other apps */
     @Test
     fun withoutDeviceFilesThereIsNoFolderAndNoSharing() {
-        val navigator = navigator(Look.SCREEN, deviceFiles = false)
+        val navigator = navigator(deviceFiles = false)
         val done = item(1)
         val actions = navigator.actionsOf(done)
         assertTrue(Action.OPEN in actions)

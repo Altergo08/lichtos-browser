@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Кнопка окошка: без света вокруг, ряд кнопок его обрезает -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    <item android:state_hovered="true"><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_fill" /></shape></item>
+</selector>

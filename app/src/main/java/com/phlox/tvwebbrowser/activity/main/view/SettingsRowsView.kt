@@ -18,18 +18,20 @@ import androidx.annotation.LayoutRes
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.main.SettingsNavigator.Key
 import com.phlox.tvwebbrowser.activity.main.SettingsNavigator.Row
 import com.phlox.tvwebbrowser.activity.main.SettingsNavigator.Section
 import com.phlox.tvwebbrowser.singleton.shortcuts.toDisplayString
+import com.phlox.tvwebbrowser.widgets.datedlist.RowPlace
 
 /**
  * The rows of a category of the settings, in their sections. The rows are a form, not a list: there are few
  * of them and some have text fields, so each row keeps its view (by [Row.id]) while it is shown, and the
- * focus stays on it when the page changes around it. On TV ([touch] false) the sections follow each other
- * under their titles inside the card of the screen; on the phone each section is a card of its own.
+ * focus stays on it when the page changes around it. On TV ([touch] false) each section is a group of separate
+ * rows with rounded outer corners under its title; on the phone each section is a card of its own.
  * The views get their sizes from the theme (ThemeOverlay.TVBro.Settings.Phone on the phone).
  */
 class SettingsRowsView @JvmOverloads constructor(
@@ -85,8 +87,8 @@ class SettingsRowsView @JvmOverloads constructor(
                         top = dimen(R.dimen.ds_phone_settings_group_padding_top),
                         bottom = dimen(R.dimen.ds_settings_row_vertical_padding))
                 } else {
-                    title.updatePadding(left = dimen(R.dimen.ds_settings_group_padding_horizontal),
-                        right = dimen(R.dimen.ds_settings_group_padding_horizontal),
+                    title.updatePadding(left = dimen(R.dimen.look_group_side),
+                        right = dimen(R.dimen.look_group_side),
                         top = dimen(R.dimen.ds_settings_group_padding_top),
                         bottom = dimen(R.dimen.ds_settings_group_padding_bottom))
                 }
@@ -108,7 +110,14 @@ class SettingsRowsView @JvmOverloads constructor(
                     this@SettingsRowsView.addView(this)
                 }
             } else this
-            for (row in section.rows) container.addView(holders.getValue(row.id).view)
+            for ((i, row) in section.rows.withIndex()) {
+                val view = holders.getValue(row.id).view
+                if (!touch) {
+                    view.setRowBackground(RowPlace.of(i == 0, i == section.rows.lastIndex).list)
+                    view.updateLayoutParams<MarginLayoutParams> { bottomMargin = dimen(R.dimen.look_row_gap) }
+                }
+                container.addView(view)
+            }
         }
         if (focusedChild != null && focusedChild.isAttachedToWindow) {
             focusedChild.requestFocus()
@@ -214,7 +223,8 @@ class SettingsRowsView @JvmOverloads constructor(
         private var segmentOptions: List<String>? = null
 
         init {
-            llSegments.clipToOutline = true
+            //on TV the light of the focused segment goes out of the group
+            llSegments.clipToOutline = touch
             view.setOnClickListener { (row as? Row.Choice)?.let { if (!it.segmented) callback.openChoice(it, view) } }
         }
 
@@ -250,7 +260,7 @@ class SettingsRowsView @JvmOverloads constructor(
                 val hadFocus = llSegments.hasFocus()
                 llSegments.removeAllViews()
                 for ((i, option) in row.options.withIndex()) {
-                    if (i > 0) inflater.inflate(R.layout.view_settings_segment_separator, llSegments, true)
+                    if (i > 0 && touch) inflater.inflate(R.layout.view_settings_segment_separator, llSegments, true)
                     val segment = inflater.inflate(R.layout.view_settings_segment, llSegments, false) as TextView
                     segment.text = option
                     if (touch) {
@@ -301,6 +311,8 @@ class SettingsRowsView @JvmOverloads constructor(
         private var min = 0
 
         init {
+            //the whole row lights up while its slider has the focus
+            if (!touch) sbValue.setOnFocusChangeListener { _, focused -> view.isHovered = focused }
             sbValue.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     if (fromUser) callback.setSlider(row.key, min + progress)
@@ -339,7 +351,7 @@ class SettingsRowsView @JvmOverloads constructor(
         private var boundText: String? = null
 
         init {
-            view.background = null
+            if (touch) view.background = null
             etValue.setOnFocusChangeListener { _, focused ->
                 if (!focused) {
                     commit()

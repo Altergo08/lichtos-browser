@@ -323,10 +323,11 @@ function tvBroWatchPageVideos(send, frames) {
     }
     document.addEventListener('DOMContentLoaded', scanElements);
     window.addEventListener('load', scanElements);
-    // a frame that goes away (or into the back-forward cache) has no videos for the app
-    window.addEventListener('pagehide', function() {
+    // a frame that goes away has no videos for the app; a page that goes into the back-forward cache keeps silent,
+    // as in media_controls.js
+    window.addEventListener('pagehide', function(e) {
         lastSent = '';
-        send(JSON.stringify({videos: []}));
+        if (!e.persisted) send(JSON.stringify({videos: []}));
     }, true);
     window.addEventListener('pageshow', function(e) {
         if (e.persisted) {

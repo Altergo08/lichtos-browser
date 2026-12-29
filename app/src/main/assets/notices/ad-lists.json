@@ -1,0 +1,19 @@
+[
+  {
+    "id": "easylist",
+    "name": "EasyList, EasyPrivacy",
+    "license": "GNU General Public License 3.0 or Creative Commons BY-SA 3.0",
+    "licenseFile": "gpl-3.0.txt",
+    "copyright": "The EasyList authors",
+    "url": "https://easylist.to/",
+    "note": "The lists of ads and trackers the ad blocker starts with, compiled into its own format."
+  },
+  {
+    "id": "ruadlist",
+    "name": "RU AdList",
+    "license": "Creative Commons Attribution 3.0",
+    "copyright": "The RU AdList authors",
+    "url": "https://easylist-downloads.adblockplus.org/advblock.txt",
+    "note": "The list of ads on Russian and Ukrainian sites, compiled into the format of the ad blocker."
+  }
+]

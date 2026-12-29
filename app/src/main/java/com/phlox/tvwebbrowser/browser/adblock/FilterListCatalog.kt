@@ -43,6 +43,9 @@ object FilterListCatalog {
             setOf("hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa")),
     )
 
+    /** Из чего собран фильтр, вложенный в программу (`browser/lists.sh`) */
+    val builtIn = setOf(EASYLIST, EASYPRIVACY, "ruadlist")
+
     val regional: List<FilterListInfo> get() = lists.filter { it.isRegional }
 
     fun find(id: String): FilterListInfo? = lists.firstOrNull { it.id == id }

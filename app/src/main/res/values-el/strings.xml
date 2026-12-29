@@ -52,7 +52,6 @@
     <string name="downloads_notifications_description">Ειδοποιήσεις σχετικά με την κατάσταση των λήψεων</string>
     <string name="auto_check_for_updates">Αυτόματος έλεγχος για ενημερώσεις</string>
     <string name="update">Ενημέρωση</string>
-    <string name="web_browser_optimized_for_tvs">Πρόγραμμα περιήγησης βελτιστοποιημένο για τηλεοράσεις</string>
     <string name="warning">Προειδοποίηση</string>
     <string name="err_webview_can_not_link">Δεν είναι δυνατή η σύνδεση με το στοιχείο WebView. Δοκιμάστε πρώτα να εγκαταστήσετε το Android System WebView.</string>
     <string name="open_a_new_tab_here">Άνοιγμα νέας καρτέλας εδώ</string>
@@ -81,7 +80,6 @@
     <string name="incognito_mode">Λειτουργία ανώνυμης περιήγησης</string>
     <string name="incognito_mode_hint">Τώρα μπορείτε να περιηγείστε ιδιωτικά και τα άλλα άτομα που χρησιμοποιούν αυτή τη συσκευή δεν θα βλέπουν τη δραστηριότητά σας. Το TV Bro δεν θα αποθηκεύει το ιστορικό περιήγησης, τα cookies και τα δεδομένα ιστοτόπων ή τις πληροφορίες που εισάγετε σε φόρμες.\n\nΩστόσο, οι λήψεις και οι σελιδοδείκτες θα αποθηκεύονται. Η δραστηριότητά σας μπορεί να εξακολουθεί να είναι ορατή στους ιστοτόπους που επισκέπτεστε, στον οργανισμό σας ή στον πάροχο υπηρεσιών διαδικτύου.</string>
     <string name="don_t_show_again">Να μην εμφανιστεί ξανά</string>
-    <string name="why_icon_changed">Γιατί άλλαξε το εικονίδιο;</string>
     <string name="block_popups">Αποκλεισμός αναδυόμενων παραθύρων</string>
     <string name="block_popups_s">Αποκλεισμός αναδυόμενων παραθύρων (%s)</string>
     <string name="popup_dialog_blocked">Αποκλείστηκε αναδυόμενο παράθυρο διαλόγου</string>
@@ -332,7 +330,6 @@
     <string name="filter_other">Άλλα</string>
     <string name="open">Άνοιγμα</string>
     <string name="copy_link">Αντιγραφή συνδέσμου</string>
-    <string name="show_in_all_downloads">Εμφάνιση σε όλες τις λήψεις</string>
     <string name="download_again">Νέα λήψη</string>
     <string name="pause">Παύση</string>
     <string name="play">Αναπαραγωγή</string>

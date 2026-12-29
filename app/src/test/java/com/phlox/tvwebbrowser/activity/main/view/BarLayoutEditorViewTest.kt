@@ -102,7 +102,7 @@ class BarLayoutEditorViewTest {
 
     @Test
     fun aPickedRowKeepsTheFocusAcrossSections() {
-        val row = rowOf(BrowserAction.REFRESH_PAGE)
+        val row = rowOf(BrowserAction.NAVIGATE_HOME)
         row.requestFocus()
         row.performClick()
         idle()
@@ -112,15 +112,15 @@ class BarLayoutEditorViewTest {
         row.requestFocus()
         press(KeyEvent.KEYCODE_DPAD_DOWN)
         press(KeyEvent.KEYCODE_DPAD_DOWN)
-        assertEquals(listOf(BrowserAction.NAVIGATE_BACK, BrowserAction.NAVIGATE_FORWARD), kept.start)
-        assertEquals(listOf(BrowserAction.PAGE_VIDEOS, BrowserAction.REFRESH_PAGE), kept.end.take(2))
-        //the same view, still focused, shown as the row of Refresh
+        assertEquals(listOf(BrowserAction.NAVIGATE_BACK, BrowserAction.NAVIGATE_FORWARD, BrowserAction.REFRESH_PAGE), kept.start)
+        assertEquals(listOf(BrowserAction.DOWNLOADS, BrowserAction.NAVIGATE_HOME), kept.end.take(2))
+        //the same view, still focused, shown as the row of Home
         assertSame(row, root.findFocus())
-        assertSame(row, rowOf(BrowserAction.REFRESH_PAGE))
+        assertSame(row, rowOf(BrowserAction.NAVIGATE_HOME))
         //Back puts it down: the row leaves Down to the window, which moves the focus
         editorView.backCallback.handleOnBackPressed()
         idle()
         assertFalse(row.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)))
-        assertEquals(listOf(BrowserAction.PAGE_VIDEOS, BrowserAction.REFRESH_PAGE), kept.end.take(2))
+        assertEquals(listOf(BrowserAction.DOWNLOADS, BrowserAction.NAVIGATE_HOME), kept.end.take(2))
     }
 }

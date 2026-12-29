@@ -71,13 +71,12 @@
 
     <!-- A button inside the address field -->
     <style name="Widget.TVBro.ImageButton.Ds.Field">
-        <item name="android:layout_width">@dimen/ds_size_toolbar_segment</item>
-        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_width">30dp</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
         <item name="android:background">@drawable/ds_field_button_bg</item>
-        <item name="android:paddingStart">@dimen/ds_field_icon_padding_horizontal</item>
-        <item name="android:paddingEnd">@dimen/ds_field_icon_padding_horizontal</item>
-        <item name="android:paddingTop">@dimen/ds_field_icon_padding_vertical</item>
-        <item name="android:paddingBottom">@dimen/ds_field_icon_padding_vertical</item>
+        <item name="android:padding">6dp</item>
     </style>
 
     <!-- A button of the phone bar -->
@@ -138,11 +137,9 @@
     <!-- A group of toolbar segments; the group clips them to its rounded border (ActionBar sets clipToOutline) -->
     <style name="Widget.TVBro.ToolbarGroup" parent="">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_marginStart">@dimen/ds_space_gutter</item>
+        <item name="android:layout_height">@dimen/look_button</item>
         <item name="android:orientation">horizontal</item>
-        <item name="android:background">@drawable/ds_control_group_bg</item>
-        <item name="android:padding">@dimen/ds_border_hairline</item>
+        <item name="android:clipChildren">false</item>
     </style>
 
     <!-- The separator between toolbar segments -->
@@ -184,6 +181,7 @@
         <item name="android:layout_height">@dimen/ds_size_icon_menu</item>
         <item name="tint">?attr/tbColorDsIcon</item>
         <item name="android:importantForAccessibility">no</item>
+        <item name="android:duplicateParentState">true</item>
     </style>
 
     <!-- A button with an icon and a label in the header of a TV screen over the window -->
@@ -208,13 +206,13 @@
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?attr/tbColorDsInk</item>
         <item name="android:singleLine">true</item>
+        <item name="android:duplicateParentState">true</item>
     </style>
 
-    <!-- A hairline between menu or panel rows -->
+    <!-- Зазор между строками меню и списков -->
     <style name="Widget.TVBro.MenuSeparator" parent="">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">@dimen/ds_border_hairline</item>
-        <item name="android:background">?attr/tbColorDsLine</item>
+        <item name="android:layout_height">@dimen/look_row_gap</item>
     </style>
 
     <!-- The progress of a download in a row -->
@@ -235,6 +233,7 @@
         <item name="android:background">@drawable/ds_download_icon_bg</item>
         <item name="tint">?attr/tbColorDsIcon</item>
         <item name="android:importantForAccessibility">no</item>
+        <item name="android:duplicateParentState">true</item>
     </style>
 
     <!-- The icon of the kind of a downloaded file on the phone -->
@@ -265,7 +264,7 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingStart">@dimen/ds_downloads_filter_padding</item>
         <item name="android:paddingEnd">@dimen/ds_downloads_filter_padding</item>
-        <item name="android:background">@drawable/ds_control_bg</item>
+        <item name="android:background">@drawable/ds_segment_bg</item>
         <item name="android:textSize">@dimen/ds_text_menu_item</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?attr/tbColorDsInk</item>
@@ -303,7 +302,7 @@
         <item name="android:paddingStart">@dimen/ds_panel_text_button_padding</item>
         <item name="android:paddingEnd">@dimen/ds_panel_text_button_padding</item>
         <item name="android:layout_marginStart">@dimen/ds_panel_buttons_gap</item>
-        <item name="android:background">@drawable/ds_icon_button_bg</item>
+        <item name="android:background">@drawable/look_dialog_button_bg</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="android:textSize">@dimen/ds_text_menu_item</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -453,6 +452,7 @@
         <item name="android:textColor">?attr/tbColorDsInk</item>
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
+        <item name="android:duplicateParentState">true</item>
     </style>
 
     <!-- The address in the phone bar -->
@@ -546,16 +546,14 @@
 
     <style name="Widget.TVBro.Text.SettingsSummary" parent="">
         <item name="android:textSize">?attr/tbSettingsSummarySize</item>
-        <item name="android:textColor">?attr/tbColorDsInk</item>
+        <item name="android:textColor">?attr/tbColorDsInkFaint</item>
     </style>
 
     <!-- The title of a group of rows -->
     <style name="Widget.TVBro.Text.SettingsGroup" parent="">
         <item name="android:textSize">?attr/tbSettingsGroupSize</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textAllCaps">true</item>
-        <item name="android:letterSpacing">0.06</item>
-        <item name="android:textColor">?attr/tbColorDsInk</item>
+        <item name="android:textColor">@color/look_soft</item>
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
     </style>
@@ -580,7 +578,9 @@
         <item name="android:layout_height">?attr/tbSettingsControlHeight</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:background">@drawable/ds_control_group_bg</item>
-        <item name="android:padding">@dimen/ds_border_hairline</item>
+        <item name="android:padding">3dp</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
     </style>
 
     <style name="Widget.TVBro.Text.SettingsSegment" parent="">
@@ -647,5 +647,206 @@
         <item name="android:paddingEnd">@dimen/ds_settings_slider_thumb_padding</item>
         <item name="android:background">@null</item>
         <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Кнопка с надписью в заголовке экрана -->
+    <style name="Widget.TVBro.LookButton" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/look_ink</item>
+        <item name="android:textSize">14.5sp</item>
+    </style>
+
+    <!-- Подсказка: что сделает кнопка пульта -->
+    <style name="Widget.TVBro.LookChip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:background">@drawable/look_chip_bg</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/look_icon_rest</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Большие экраны: история, закладки, загрузки, настройки -->
+    <style name="Widget.TVBro.Rail" parent="">
+        <item name="android:layout_width">220dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">24dp</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:background">@drawable/ds_menu_bg</item>
+        <item name="android:padding">8dp</item>
+    </style>
+
+    <style name="Widget.TVBro.LibraryHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/look_list_top</item>
+        <item name="android:layout_marginTop">15dp</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/look_list_start</item>
+        <item name="android:paddingEnd">@dimen/look_list_end</item>
+    </style>
+
+    <style name="Widget.TVBro.Text.LookTitle" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/look_white</item>
+        <item name="android:textSize">30sp</item>
+    </style>
+
+    <style name="Widget.TVBro.Text.LookNote" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/look_soft</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.TVBro.Text.LookEmpty" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/look_list_start</item>
+        <item name="android:layout_marginTop">130dp</item>
+        <item name="android:layout_marginEnd">@dimen/look_list_end</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/look_soft</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="Widget.TVBro.Text.LookSection" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">bottom</item>
+        <item name="android:paddingStart">13dp</item>
+        <item name="android:paddingEnd">13dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/look_soft</item>
+        <item name="android:textSize">13.5sp</item>
+    </style>
+
+    <style name="Widget.TVBro.LibraryButton" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/look_library_button</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:background">@drawable/ds_icon_button_bg</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">15dp</item>
+        <item name="android:paddingEnd">15dp</item>
+    </style>
+
+    <style name="Widget.TVBro.LibraryButton.Main">
+        <item name="android:background">@drawable/look_button_main_bg</item>
+    </style>
+
+    <style name="Widget.TVBro.LibraryButtonIcon" parent="">
+        <item name="android:layout_width">17dp</item>
+        <item name="android:layout_height">17dp</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="tint">@color/look_icon</item>
+    </style>
+
+    <style name="Widget.TVBro.LibraryButtonText" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">7dp</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/look_ink</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.TVBro.LibraryMore" parent="Widget.TVBro.ImageButton.Ds">
+        <item name="android:layout_width">@dimen/look_library_button</item>
+        <item name="android:layout_height">@dimen/look_library_button</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:background">@drawable/ds_icon_button_bg</item>
+        <item name="android:padding">8dp</item>
+        <item name="tint">@color/look_icon</item>
+    </style>
+
+    <style name="Widget.TVBro.LibrarySearchButton" parent="Widget.TVBro.ImageButton.Ds">
+        <item name="android:layout_width">28dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:background">@drawable/ds_panel_button_bg</item>
+        <item name="android:padding">6dp</item>
+        <item name="tint">@color/look_icon</item>
+    </style>
+
+    <style name="Widget.TVBro.ActiveButton" parent="Widget.TVBro.ImageButton.Ds">
+        <item name="android:layout_width">42dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:background">@drawable/ds_icon_button_bg</item>
+        <item name="android:padding">11dp</item>
+        <item name="tint">@color/look_end_icon</item>
+    </style>
+
+    <!-- Три точки в конце строки -->
+    <style name="Widget.TVBro.LibraryRowMore" parent="Widget.TVBro.ImageButton.Ds">
+        <item name="android:layout_width">34dp</item>
+        <item name="android:layout_height">34dp</item>
+        <item name="android:layout_gravity">end|center_vertical</item>
+        <item name="android:background">@drawable/ds_panel_button_bg</item>
+        <item name="android:padding">8.5dp</item>
+        <item name="tint">@color/look_end_icon</item>
+    </style>
+
+    <style name="Widget.TVBro.Text.LookRowTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/look_ink</item>
+        <item name="android:textSize">15.5sp</item>
+    </style>
+
+    <!-- Пояснение под названием строки -->
+    <style name="Widget.TVBro.Text.LookRowNote" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">1dp</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/look_ink_row_soft</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Что справа от названия: сайт -->
+    <style name="Widget.TVBro.Text.LookRowSide" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxWidth">230dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/look_ink_row_soft</item>
+        <item name="android:textSize">14sp</item>
     </style>
 </resources>

@@ -2,8 +2,7 @@
 <!-- A value on a slider: the slider takes the focus (left and right change it), the row shows it -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/Widget.TVBro.SettingsRow.Ds"
-    android:addStatesFromChildren="true">
+    style="@style/Widget.TVBro.SettingsRow.Ds">
 
   <include layout="@layout/view_settings_row_text" />
 
@@ -15,10 +14,12 @@
   <TextView
       style="@style/Widget.TVBro.Text.SettingsTitle"
       android:id="@+id/tvValue"
+        android:textColor="@color/look_value"
       android:layout_width="@dimen/ds_settings_slider_value_width"
       android:layout_height="wrap_content"
       android:gravity="end"
       android:singleLine="true"
       android:fontFeatureSettings="tnum"
-      tools:text="120%" />
+      tools:text="120%"
+        android:duplicateParentState="true" />
 </LinearLayout>

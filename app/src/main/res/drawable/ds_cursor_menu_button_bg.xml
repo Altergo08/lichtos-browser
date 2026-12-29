@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A round button on the cursor menu plate: control, focused (with the focus outline) -->
+<!-- A round button on the cursor menu plate: control, focused (light, the icon turns dark) -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="oval">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-            <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline" />
+            <solid android:color="@color/look_focus" />
         </shape>
     </item>
     <item android:state_hovered="true">
         <shape android:shape="oval">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-            <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline" />
+            <solid android:color="@color/look_focus" />
         </shape>
     </item>
     <item>

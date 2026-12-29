@@ -13,5 +13,6 @@
       android:layout_marginStart="@dimen/ds_settings_row_gap"
       android:src="@drawable/ic_open_in_new"
       app:tint="?attr/tbColorDsIcon"
-      android:importantForAccessibility="no" />
+      android:importantForAccessibility="no"
+        android:duplicateParentState="true" />
 </LinearLayout>

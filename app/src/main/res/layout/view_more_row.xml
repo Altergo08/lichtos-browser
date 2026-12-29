@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Строка меню: цветной кружок со значком, название и что справа -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/ds_size_menu_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="12dp"
+    tools:background="@drawable/ds_menu_row_bg">
+
+  <ImageView
+      android:id="@+id/ivIcon"
+      android:layout_width="26dp"
+      android:layout_height="26dp"
+      android:background="@drawable/look_dot"
+      android:importantForAccessibility="no"
+      android:padding="5.5dp"
+      app:tint="@color/look_focus_ink"
+      tools:src="@drawable/ic_history" />
+
+  <TextView
+      android:id="@+id/tvLabel"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="11dp"
+      android:layout_weight="1"
+      android:duplicateParentState="true"
+      android:ellipsize="end"
+      android:singleLine="true"
+      android:textColor="@color/look_ink"
+      android:textSize="15.5sp"
+      tools:text="История" />
+
+  <TextView
+      android:id="@+id/tvValue"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:duplicateParentState="true"
+      android:textColor="@color/look_value"
+      android:textSize="14sp"
+      android:visibility="gone" />
+
+  <ImageView
+      android:id="@+id/ivArrow"
+      android:layout_width="17dp"
+      android:layout_height="17dp"
+      android:alpha="0.6"
+      android:duplicateParentState="true"
+      android:importantForAccessibility="no"
+      android:src="@drawable/ic_chevron_right"
+      android:visibility="gone"
+      app:tint="@color/look_icon" />
+
+  <LinearLayout
+      android:id="@+id/llZoom"
+      android:layout_width="wrap_content"
+      android:layout_height="match_parent"
+      android:duplicateParentState="true"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:visibility="gone">
+
+    <ImageView
+        android:id="@+id/ivLess"
+        android:layout_width="29dp"
+        android:layout_height="29dp"
+        android:background="@drawable/look_zoom_button_bg"
+        android:duplicateParentState="true"
+        android:importantForAccessibility="no"
+        android:padding="7dp"
+        android:src="@drawable/ic_remove"
+        app:tint="@color/look_icon" />
+
+    <TextView
+        android:id="@+id/tvZoom"
+        android:layout_width="50dp"
+        android:layout_height="wrap_content"
+        android:duplicateParentState="true"
+        android:gravity="center"
+        android:singleLine="true"
+        android:textColor="@color/look_ink"
+        android:textSize="14.5sp"
+        tools:text="100%" />
+
+    <ImageView
+        android:id="@+id/ivMore"
+        android:layout_width="29dp"
+        android:layout_height="29dp"
+        android:background="@drawable/look_zoom_button_bg"
+        android:duplicateParentState="true"
+        android:importantForAccessibility="no"
+        android:padding="7dp"
+        android:src="@drawable/ic_add"
+        app:tint="@color/look_icon" />
+  </LinearLayout>
+</LinearLayout>

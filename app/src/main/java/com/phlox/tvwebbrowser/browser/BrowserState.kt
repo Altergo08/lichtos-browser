@@ -38,7 +38,9 @@ data class CurrentTabState(
     /** That player is the default for all sites, not a setting of this site */
     val playerIsDefault: Boolean = true,
     /** The engine can clear the data of the site */
-    val siteDataClearable: Boolean = false
+    val siteDataClearable: Boolean = false,
+    /** Цвет панели под сайт, null: у сайта своего нет */
+    val siteColor: Int? = null
 )
 
 /** How the page of the current tab came: the site button and the site settings show it */
@@ -60,6 +62,8 @@ enum class SiteConnection {
 sealed interface BrowserUiEvent {
     /** Page loading progress of the current tab, 0..100 */
     data class Progress(val value: Int) : BrowserUiEvent
+    /** Первый кадр новой страницы текущей вкладки на экране */
+    data class PageVisible(val tab: BrowserTab, val url: String?) : BrowserUiEvent
     /** Title or icon of the tab changed */
     data class TabUpdated(val tab: BrowserTab) : BrowserUiEvent
     data class ThumbnailUpdated(val tab: BrowserTab) : BrowserUiEvent

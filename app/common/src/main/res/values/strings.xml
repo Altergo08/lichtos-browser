@@ -30,4 +30,5 @@
     <string name="site_category_custom">Own list</string>
     <string name="site_not_allowed_title">This site is not allowed</string>
     <string name="site_not_allowed_message">This profile opens only the sites a parent allowed.</string>
+  <string name="error_page_home">To the start page</string>
 </resources>

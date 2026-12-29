@@ -6,31 +6,16 @@
 <title>{{title}}</title>
 <style>
 :root {
-    --bg-page: #EDF6FF;
-    --surface: #FFFFFF;
-    --control: #E6ECF4;
-    --control-focused: #E8F4F9;
-    --control-selected: #B7E5F6;
-    --line: #CFDEEE;
-    --focus: #A5D0FF;
-    --ink: #4F4F4F;
-    --icon: #60768E;
-    --danger: #C5221F;
-    --shadow: 0 4px 24px rgba(95, 172, 255, 0.12);
-}
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-page: #343A3C;
-        --surface: #1B1B1B;
-        --control: #323940;
-        --control-focused: #003E4F;
-        --control-selected: #5A5A5A;
-        --line: #4E4E4E;
-        --ink: #F8F9FA;
-        --icon: #FDFDFD;
-        --danger: #FF8A80;
-        --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-    }
+    color-scheme: dark;
+    --ink: #FFFFFF;
+    --soft: #B9B2D0;
+    --mute: #9AA3BD;
+    --plate: #3A2F66;
+    --accent: #CDBBFF;
+    --danger: #FF9E9E;
+    --control: rgba(255, 255, 255, 0.12);
+    --focus: #E9E2FF;
+    --focus-ink: #17122B;
 }
 html, body {
     margin: 0;
@@ -43,40 +28,40 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg-page);
+    background: #000 radial-gradient(120% 75% at 42% 118%, #3550B4 0%, #232A6E 34%, #17123A 62%, rgba(0, 0, 0, 0) 100%);
     color: var(--ink);
     font-family: Roboto, sans-serif;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 17px;
+    line-height: 24px;
+    text-align: center;
 }
 [hidden] {
     display: none !important;
 }
 main {
     width: 100%;
-    max-width: 600px;
-    box-sizing: border-box;
-    padding: 32px 36px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    box-shadow: var(--shadow);
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 .plate {
-    width: 48px;
-    height: 48px;
-    border-radius: 24px;
-    background: var(--control);
+    width: 88px;
+    height: 88px;
+    border-radius: 34px;
+    background: var(--plate);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 .plate svg {
     display: none;
-    fill: var(--icon);
+    width: 48px;
+    height: 48px;
+    fill: var(--accent);
 }
 /* the button of the block page asks a parent (a lock), the others try again */
-.ask-icon, [data-state="blocked"] .retry-icon {
+.ask-icon, .home-icon, [data-state="blocked"] .retry-icon {
     display: none;
 }
 [data-state="blocked"] .ask-icon {
@@ -96,122 +81,66 @@ main {
     fill: var(--danger);
 }
 h1 {
-    margin: 20px 0 0;
-    font-size: 24px;
-    line-height: 30px;
+    margin: 22px 0 0;
+    font-size: 30px;
+    line-height: 38px;
     font-weight: 500;
 }
 p {
     margin: 8px 0 0;
-}
-dl {
-    margin: 20px 0 0;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 16px;
-    row-gap: 8px;
-}
-dl > div {
-    display: contents;
-}
-dt {
-    font-weight: 500;
-}
-dd {
-    margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-dd.code {
-    font: 12px/20px "Roboto Mono", monospace;
-    unicode-bidi: plaintext;
+    color: var(--soft);
 }
 .buttons {
-    margin-top: 28px;
+    margin-top: 24px;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    justify-content: center;
+    gap: 10px;
 }
 button {
-    height: 40px;
-    padding: 0 18px;
-    padding-inline-start: 14px;
+    height: 46px;
+    padding: 0 24px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 23px;
     background: var(--control);
     color: var(--ink);
-    font: 500 14px Roboto, sans-serif;
+    font: 500 16px Roboto, sans-serif;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 9px;
     cursor: pointer;
     outline: none;
 }
 button svg {
     flex: none;
-    fill: var(--icon);
+    fill: currentColor;
 }
 button:hover, button:focus {
-    background: var(--control-focused);
-    box-shadow: 0 0 0 1.5px var(--focus);
+    background: var(--focus);
+    color: var(--focus-ink);
+    box-shadow: 0 0 34px rgba(143, 123, 255, 0.55);
+}
+.details {
+    margin-top: 24px;
+    color: var(--mute);
+    font-size: 13px;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+}
+#code {
+    unicode-bidi: plaintext;
 }
 [dir="rtl"] .back-icon {
     transform: scaleX(-1);
 }
 @media (max-width: 600px) {
-    body {
-        padding: 0;
-        align-items: stretch;
-    }
-    main {
-        max-width: none;
-        padding: 96px 24px 32px;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-        background: var(--bg-page);
-        display: flex;
-        flex-direction: column;
-    }
-    h1 {
-        font-size: 22px;
-        line-height: 28px;
-    }
-    dl {
-        margin-top: 24px;
-        padding: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-    }
-    dl > div {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-    dl > div + div {
-        margin-top: 12px;
-    }
     .buttons {
-        margin-top: auto;
-        padding-top: 28px;
+        width: 100%;
         flex-direction: column;
     }
     button {
         width: 100%;
-        height: 48px;
-        font-size: 15px;
-    }
-    .buttons .primary {
-        background: var(--control-selected);
-    }
-    button:focus:not(:focus-visible), button:hover {
-        box-shadow: none;
     }
 }
 </style>
@@ -227,16 +156,6 @@ button:hover, button:focus {
     </div>
     <h1>{{title}}</h1>
     <p>{{message}}</p>
-    <dl>
-        <div id="hostname-row">
-            <dt>{{hostnameLabel}}</dt>
-            <dd id="hostname">{{hostname}}</dd>
-        </div>
-        <div id="code-row">
-            <dt>{{errorCodeLabel}}</dt>
-            <dd class="code" id="code">{{errorCode}}</dd>
-        </div>
-    </dl>
     <div class="buttons">
         <button id="retry" type="button" data-url="{{url}}">
             <svg class="ask-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
@@ -245,8 +164,13 @@ button:hover, button:focus {
         </button>
         <button id="back" type="button" data-home="{{homeUrl}}">
             <svg class="back-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            <svg class="home-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
             {{back}}
         </button>
+    </div>
+    <div class="details">
+        <div id="hostname-row" title="{{hostnameLabel}}"><span id="hostname">{{hostname}}</span></div>
+        <div id="code-row" title="{{errorCodeLabel}}"><span id="code">{{errorCode}}</span></div>
     </div>
 </main>
 <script>
@@ -262,7 +186,12 @@ button:hover, button:focus {
     retry.hidden = state === "insecure" || state === "dangerous" || retry.dataset.url === "";
     //the block page of the site filter: going back first; its other button asks a parent (a link the app takes)
     const primary = retry.hidden || state === "blocked" ? back : retry;
-    primary.classList.add("primary");
+    //a site that did not open leads to the start page: Back of the remote already goes back
+    const goesHome = state === "network" || state === "generic" || state === "crashed";
+    if (goesHome) {
+        back.querySelector(".back-icon").style.display = "none";
+        back.querySelector(".home-icon").style.display = "inline";
+    }
 
     retry.addEventListener("click", function () {
         if (state === "blocked") {
@@ -272,15 +201,13 @@ button:hover, button:focus {
         }
     });
     back.addEventListener("click", function () {
-        if (history.length > 1) {
+        if (!goesHome && history.length > 1) {
             history.back();
         } else {
             location.href = back.dataset.home;
         }
     });
-    if (!matchMedia("(max-width: 600px)").matches) {
-        primary.focus();
-    }
+    if (!matchMedia("(max-width: 600px)").matches) primary.focus();
     //WebView checks that the page took the place of its own
     window.TVBRO_errorPage = true;
 })();

@@ -44,7 +44,10 @@ class BarLayoutEditorView @JvmOverloads constructor(
         fun confirm(title: String?, message: String, positive: String, onResult: (Boolean) -> Unit)
     }
 
-    private val vb: ViewBarLayoutEditorBinding
+    //создаётся при первом открытии: окно браузера появляется быстрее
+    private val vb by lazy(LazyThreadSafetyMode.NONE) {
+        ViewBarLayoutEditorBinding.inflate(LayoutInflater.from(context), this).also { setUp(it) }
+    }
     private lateinit var editor: BarLayoutEditor
     private lateinit var popupMenu: PopupMenuView
     private lateinit var callback: Callback
@@ -65,7 +68,9 @@ class BarLayoutEditorView @JvmOverloads constructor(
         //clicks and the cursor do not reach the settings under it
         isClickable = true
         setBackgroundColor(context.themeColor(R.attr.tbColorDsBgChrome))
-        vb = ViewBarLayoutEditorBinding.inflate(LayoutInflater.from(context), this)
+    }
+
+    private fun setUp(vb: ViewBarLayoutEditorBinding) {
         vb.ibBack.setOnClickListener { hide() }
         vb.btnReset.setOnClickListener {
             callback.confirm(null, context.getString(R.string.bar_layout_reset_message),

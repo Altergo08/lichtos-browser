@@ -21,6 +21,12 @@ class AndroidJSInterface(private val webEngine: WebViewWebEngine) {
         }
     }
 
+    /** Пульт задержался на плитке с адресом [url]: пока человек решает, браузер соединяется с этим сайтом */
+    @JavascriptInterface
+    fun prepareSite(url: String) {
+        onHomePage { (webEngine.getView() as? WebViewEx)?.let { WebViewWarmer.connect(it, url) } }
+    }
+
     @JavascriptInterface
     fun startVoiceSearch() {
         onHomePage { callback -> callback.initiateVoiceSearch() }

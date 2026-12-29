@@ -16,7 +16,8 @@ import java.util.Date
 sealed class DatedRow<out T : Any> {
     /** [day] is the start of the day in the local time zone, or [PINNED_GROUP] */
     data class Header(val day: Long) : DatedRow<Nothing>()
-    data class Item<T : Any>(val value: T) : DatedRow<T>()
+    /** [place] is its place among the items of the same header */
+    data class Item<T : Any>(val value: T, val place: RowPlace) : DatedRow<T>()
 
     companion object {
         /** The [Header.day] of the group of items before the days (the downloads in progress) */
@@ -30,25 +31,14 @@ sealed class DatedRow<out T : Any> {
  */
 fun <T : Any> buildDatedRows(items: List<T>, pinned: (T) -> Boolean = { false }, timeOf: (T) -> Long): List<DatedRow<T>> {
     val rows = ArrayList<DatedRow<T>>(items.size + 8)
-    var lastDay = Long.MIN_VALUE
-    for (item in items) {
-        val day = if (pinned(item)) DatedRow.PINNED_GROUP else startOfDay(timeOf(item))
-        if (day != lastDay) {
-            rows.add(DatedRow.Header(day))
-            lastDay = day
-        }
-        rows.add(DatedRow.Item(item))
+    val days = LongArray(items.size) { i -> if (pinned(items[i])) DatedRow.PINNED_GROUP else startOfDay(timeOf(items[i])) }
+    for ((i, item) in items.withIndex()) {
+        val first = i == 0 || days[i - 1] != days[i]
+        val last = i == items.lastIndex || days[i + 1] != days[i]
+        if (first) rows.add(DatedRow.Header(days[i]))
+        rows.add(DatedRow.Item(item, RowPlace.of(first, last)))
     }
     return rows
-}
-
-/** For each row, the position of the header of its day (-1 for rows before the first header) */
-fun headerPositions(rows: List<DatedRow<*>>): IntArray {
-    var header = -1
-    return IntArray(rows.size) { position ->
-        if (rows[position] is DatedRow.Header) header = position
-        header
-    }
 }
 
 fun startOfDay(time: Long): Long = Calendar.getInstance().run {
@@ -61,8 +51,8 @@ fun startOfDay(time: Long): Long = Calendar.getInstance().run {
 }
 
 /**
- * An adapter of a list grouped by days with a header row for each day (see [StickyHeaderDecoration]
- * for the pinned header). Subclasses create and bind the item rows; the rows are diffed in the background.
+ * An adapter of a list grouped by days with a header row for each day.
+ * Subclasses create and bind the item rows; the rows are diffed in the background.
  */
 abstract class DatedListAdapter<T : Any>(itemDiff: DiffUtil.ItemCallback<T>) :
     ListAdapter<DatedRow<T>, RecyclerView.ViewHolder>(RowDiff(itemDiff)) {
@@ -71,13 +61,14 @@ abstract class DatedListAdapter<T : Any>(itemDiff: DiffUtil.ItemCallback<T>) :
     var items: List<T> = emptyList()
         private set
 
-    /** For each row, the position of the header of its day */
-    private var headerPositions = IntArray(0)
-
     protected abstract fun timeOf(item: T): Long
     /** The items of the group before the days: they come first */
     protected open fun isPinned(item: T): Boolean = false
-    protected abstract fun onCreateItemViewHolder(parent: ViewGroup): RecyclerView.ViewHolder
+    /** The items may look different: any type but [VIEW_TYPE_HEADER] */
+    protected open fun viewTypeOf(item: T): Int = VIEW_TYPE_ITEM
+    protected abstract fun onCreateItemViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder
+    /** The row moved inside its group: called before the item is bound */
+    protected open fun onBindPlace(holder: RecyclerView.ViewHolder, place: RowPlace) {}
     protected abstract fun onBindItem(holder: RecyclerView.ViewHolder, item: T, payloads: List<Any>)
 
     /** Shows [items]; [onCommitted] runs when the rows are in the adapter (the diff is computed in the background) */
@@ -90,17 +81,13 @@ abstract class DatedListAdapter<T : Any>(itemDiff: DiffUtil.ItemCallback<T>) :
 
     fun isHeader(position: Int) = getItem(position) is DatedRow.Header
 
-    /** The position of the header of the day of the row at [position], or -1 */
-    fun headerPositionFor(position: Int): Int = headerPositions.getOrElse(position) { -1 }
-
-    override fun onCurrentListChanged(previousList: List<DatedRow<T>>, currentList: List<DatedRow<T>>) {
-        headerPositions = headerPositions(currentList)
+    override fun getItemViewType(position: Int) = when (val row = getItem(position)) {
+        is DatedRow.Header -> VIEW_TYPE_HEADER
+        is DatedRow.Item -> viewTypeOf(row.value)
     }
 
-    override fun getItemViewType(position: Int) = if (isHeader(position)) VIEW_TYPE_HEADER else VIEW_TYPE_ITEM
-
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
-        if (viewType == VIEW_TYPE_HEADER) createHeaderViewHolder(parent) else onCreateItemViewHolder(parent)
+        if (viewType == VIEW_TYPE_HEADER) createHeaderViewHolder(parent) else onCreateItemViewHolder(parent, viewType)
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) =
         onBindViewHolder(holder, position, emptyList())
@@ -108,7 +95,10 @@ abstract class DatedListAdapter<T : Any>(itemDiff: DiffUtil.ItemCallback<T>) :
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: List<Any>) {
         when (val row = getItem(position)) {
             is DatedRow.Header -> (holder as HeaderViewHolder).bind(row.day)
-            is DatedRow.Item -> onBindItem(holder, row.value, payloads)
+            is DatedRow.Item -> {
+                onBindPlace(holder, row.place)
+                onBindItem(holder, row.value, payloads)
+            }
         }
     }
 
@@ -139,7 +129,8 @@ abstract class DatedListAdapter<T : Any>(itemDiff: DiffUtil.ItemCallback<T>) :
         }
 
         override fun areContentsTheSame(oldRow: DatedRow<T>, newRow: DatedRow<T>) = when {
-            oldRow is DatedRow.Item && newRow is DatedRow.Item -> items.areContentsTheSame(oldRow.value, newRow.value)
+            oldRow is DatedRow.Item && newRow is DatedRow.Item ->
+                oldRow.place == newRow.place && items.areContentsTheSame(oldRow.value, newRow.value)
             else -> true
         }
 

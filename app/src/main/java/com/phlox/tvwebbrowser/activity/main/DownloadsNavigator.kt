@@ -12,9 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /**
- * What the downloads screens show and do, without their look: the panel under the button of the TV
- * bar (the latest downloads), the full screen of the TV and the page of the phone (all downloads,
- * with filters by the kind of the file). The downloads are live: each change of them, of the filter
+ * What the downloads screens show and do, without their look (the screen of the TV, the page of
+ * the phone): all downloads, with filters by the kind of the file. The downloads are live: each change of them, of the filter
  * or of a download goes to [Host.render], with the row (or button) to focus when it has to move.
  */
 class DownloadsNavigator(
@@ -24,18 +23,10 @@ class DownloadsNavigator(
     private val device: Device,
     private val scope: CoroutineScope,
     private val host: Host,
-    val look: Look,
     /** The folder of downloads and sharing files with other apps ([com.phlox.tvwebbrowser.profile.ProfilePolicy.deviceFiles]) */
     val deviceFiles: Boolean = true
 ) {
     companion object {
-        /** Rows of the panel */
-        const val PANEL_SIZE = 5
-        /** The button of the panel that opens all downloads */
-        const val ALL_DOWNLOADS = "all"
-        const val OPEN_FOLDER = "folder"
-        const val CLEAR_ALL = "clear"
-
         fun keyOf(id: Long) = "d$id"
         fun filterKey(kind: Kind?) = "filter:${kind ?: "all"}"
 
@@ -72,8 +63,6 @@ class DownloadsNavigator(
         fun showMessage(@DrawableRes icon: Int, message: String)
         /** Asks whether to clear the list; [onConfirm] gets whether to delete the files too */
         fun confirmClearAll(request: ClearAllRequest, onConfirm: (deleteFiles: Boolean) -> Unit)
-        /** Opens all downloads (from the panel), with the download [focusId] focused, if any */
-        fun showAll(focusId: Long?)
     }
 
     /** What the downloads screens need from their shell */
@@ -117,21 +106,19 @@ class DownloadsNavigator(
         fun freeSpace(): Long?
     }
 
-    enum class Look { PANEL, SCREEN, PHONE }
-
     /** The kinds of files, the filters of all downloads */
     enum class Kind { APP, VIDEO, IMAGE, DOCUMENT, OTHER }
 
     /** What can be done to a download */
     enum class Action {
-        OPEN, INSTALL, OPEN_FOLDER, COPY_LINK, SHARE, SHOW_IN_ALL, DOWNLOAD_AGAIN, PAUSE, RESUME, CANCEL,
+        OPEN, INSTALL, OPEN_FOLDER, COPY_LINK, SHARE, DOWNLOAD_AGAIN, PAUSE, RESUME, CANCEL,
         REMOVE_FROM_LIST, DELETE_FILE
     }
 
     /**
      * @param items the downloads to show: in progress and paused ones first, then the latest first
      * @param filters the kinds there are files of (the filters to show), [filter] the chosen one (null for all)
-     * @param freeSpace in bytes, for all downloads (0 in the panel), null when it is not known
+     * @param freeSpace in bytes, null when it is not known
      */
     class Screen(val items: List<DownloadItem>, val filters: List<Kind>, val filter: Kind?, val freeSpace: Long?)
 
@@ -186,15 +173,10 @@ class DownloadsNavigator(
         val kinds = all.mapTo(HashSet()) { kindOf(it) }
         if (filter != null && filter !in kinds) filter = null
         val ordered = all.filter { it.isActive } + all.filter { !it.isActive }
-        shown = when (look) {
-            Look.PANEL -> ordered.take(PANEL_SIZE)
-            else -> ordered.filter { filter == null || kindOf(it) == filter }
-        }
-        val filters = if (look == Look.PANEL) emptyList() else Kind.entries.filter { it in kinds }
-        val freeSpace = if (look == Look.PANEL) 0L else device.freeSpace()
+        shown = ordered.filter { filter == null || kindOf(it) == filter }
         val focus = pendingFocus
         pendingFocus = null
-        host.render(Screen(shown, filters, filter, freeSpace), focus)
+        host.render(Screen(shown, Kind.entries.filter { it in kinds }, filter, device.freeSpace()), focus)
     }
 
     /** What OK on the row does: null if nothing */
@@ -218,12 +200,8 @@ class DownloadsNavigator(
                 if (deviceFiles) actions += Action.OPEN_FOLDER
                 if (repeatable) actions += Action.COPY_LINK
                 if (deviceFiles) actions += Action.SHARE
-                if (look == Look.PANEL) {
-                    actions += Action.SHOW_IN_ALL
-                } else {
-                    if (repeatable) actions += Action.DOWNLOAD_AGAIN
-                    actions += Action.REMOVE_FROM_LIST
-                }
+                if (repeatable) actions += Action.DOWNLOAD_AGAIN
+                actions += Action.REMOVE_FROM_LIST
                 actions += Action.DELETE_FILE
             }
             Download.Status.IN_PROGRESS, Download.Status.PAUSED -> {
@@ -242,12 +220,10 @@ class DownloadsNavigator(
         return actions
     }
 
-    /** The buttons on the row itself, before its menu button: pause or resume and cancel, or download again */
+    /** The buttons on the row itself, before its menu button: pause or resume and cancel */
     fun rowButtonsOf(item: DownloadItem): List<Action> = when (item.status) {
         Download.Status.IN_PROGRESS -> if (item.resumable) listOf(Action.PAUSE, Action.CANCEL) else listOf(Action.CANCEL)
         Download.Status.PAUSED -> listOf(Action.RESUME, Action.CANCEL)
-        Download.Status.FAILED, Download.Status.CANCELLED ->
-            if (look == Look.PANEL && isRepeatable(item)) listOf(Action.DOWNLOAD_AGAIN) else emptyList()
         else -> emptyList()
     }
 
@@ -264,7 +240,6 @@ class DownloadsNavigator(
             }
             Action.SHARE -> if (!device.share(item)) host.showMessage(R.drawable.ic_error, context.getString(
                 if (!device.fileExists(item)) R.string.file_not_found else R.string.no_app_to_share))
-            Action.SHOW_IN_ALL -> host.showAll(item.id)
             Action.DOWNLOAD_AGAIN -> {
                 commands.downloadAgain(item)
                 //a failed download is replaced by the new one, a complete one stays with its file

@@ -16,16 +16,19 @@ side by side as segments (llSegments, filled in code)
       android:layout_height="wrap_content"
       android:layout_marginStart="@dimen/ds_settings_row_gap"
       android:orientation="horizontal"
-      android:gravity="center_vertical">
+      android:gravity="center_vertical"
+        android:duplicateParentState="true">
 
     <TextView
         style="@style/Widget.TVBro.Text.SettingsTitle"
         android:id="@+id/tvValue"
+        android:textColor="@color/look_value"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:singleLine="true"
         android:ellipsize="end"
-        tools:text="Google" />
+        tools:text="Google"
+        android:duplicateParentState="true" />
 
     <ImageView
         android:id="@+id/ivChevron"
@@ -34,7 +37,8 @@ side by side as segments (llSegments, filled in code)
         android:layout_marginStart="@dimen/ds_settings_value_gap"
         android:src="@drawable/ic_chevron_down"
         app:tint="?attr/tbColorDsIcon"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="no"
+        android:duplicateParentState="true" />
   </LinearLayout>
 
   <LinearLayout

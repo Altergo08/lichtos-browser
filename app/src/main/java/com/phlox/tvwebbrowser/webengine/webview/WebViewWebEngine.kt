@@ -377,6 +377,8 @@ class WebViewWebEngine(val tab: BrowserTab) : WebEngine, VirtualCursorSupport, S
         (cursorLayout.parent as? ViewGroup)?.removeView(cursorLayout)
         parent.removeAllViews()
         parent.addView(cursorLayout)
+        //Пока ничего не выбрано, первую кнопку пульта Android тратит на выбор, и до страницы она не доходит.
+        if (parent.rootView.findFocus() == null) getView()?.requestFocus()
         onResume()
     }
 
@@ -418,7 +420,7 @@ class WebViewWebEngine(val tab: BrowserTab) : WebEngine, VirtualCursorSupport, S
 
     override fun onLongPress(x: Int, y: Int) {
         webView?.let {
-            it.evaluateJavascript(Scripts.LONG_PRESS_SCRIPT) { href ->
+            it.evaluateJavascript(Scripts.addressAt((x - it.x) / it.width, (y - it.y) / it.height)) { href ->
                 val linkUrl = if (href == "null") null else href
                 webViewCallback.onContextMenu(
                     it.currentOriginalUrl.toString(),
@@ -571,6 +573,14 @@ class WebViewWebEngine(val tab: BrowserTab) : WebEngine, VirtualCursorSupport, S
 
         override fun onPageFinished(url: String?) {
             callback?.onPageFinished(url)
+        }
+
+        override fun onPageVisible(url: String?) {
+            callback?.onPageVisible(url)
+        }
+
+        override fun onSiteColor(url: String?, color: String?) {
+            callback?.onSiteColor(url, color)
         }
 
         override fun onPageCertificateError(url: String?) {

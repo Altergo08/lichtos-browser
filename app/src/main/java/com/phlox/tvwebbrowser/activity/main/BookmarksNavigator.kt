@@ -197,7 +197,7 @@ class BookmarksNavigator(
     private var lastOpenedKey: String? = null
 
     private val bookmarksTitle get() = context.getString(R.string.bookmarks)
-    private val homePageTitle get() = context.getString(R.string.home_page)
+    private val homePageTitle get() = context.getString(R.string.home_page_folder)
 
     /** Opens the top level, the bookmark opened last focused */
     fun start() {

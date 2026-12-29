@@ -9,6 +9,9 @@
       android:layout_width="@dimen/ds_size_tab_menu_width"
       android:layout_height="wrap_content"
       android:orientation="vertical"
+      android:padding="8dp"
+      android:clipToPadding="false"
+      android:clipChildren="false"
       android:background="@drawable/ds_menu_bg"
       android:elevation="4dp"
       android:clickable="true">
@@ -20,8 +23,10 @@
         android:nextFocusDown="@+id/llCloseOtherTabs"
         android:nextFocusLeft="@+id/llCloseTab"
         android:nextFocusRight="@+id/llCloseTab">
-      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_close" />
-      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/close_tab" />
+      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_close"
+        android:duplicateParentState="true" />
+      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/close_tab"
+        android:duplicateParentState="true" />
     </LinearLayout>
 
     <View style="@style/Widget.TVBro.MenuSeparator" />
@@ -33,8 +38,10 @@
         android:nextFocusDown="@+id/llNewTabToTheRight"
         android:nextFocusLeft="@+id/llCloseOtherTabs"
         android:nextFocusRight="@+id/llCloseOtherTabs">
-      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_close_other_tabs" />
-      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/close_other_tabs" />
+      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_close_other_tabs"
+        android:duplicateParentState="true" />
+      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/close_other_tabs"
+        android:duplicateParentState="true" />
     </LinearLayout>
 
     <View style="@style/Widget.TVBro.MenuSeparator" />
@@ -46,8 +53,10 @@
         android:nextFocusDown="@+id/llMoveLeft"
         android:nextFocusLeft="@+id/llNewTabToTheRight"
         android:nextFocusRight="@+id/llNewTabToTheRight">
-      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_new_tab_right" />
-      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/new_tab_to_the_right" />
+      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_new_tab_right"
+        android:duplicateParentState="true" />
+      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/new_tab_to_the_right"
+        android:duplicateParentState="true" />
     </LinearLayout>
 
     <View style="@style/Widget.TVBro.MenuSeparator" />
@@ -59,8 +68,10 @@
         android:nextFocusDown="@+id/llMoveRight"
         android:nextFocusLeft="@+id/llMoveLeft"
         android:nextFocusRight="@+id/llMoveLeft">
-      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_back" />
-      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/move_left" />
+      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_back"
+        android:duplicateParentState="true" />
+      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/move_left"
+        android:duplicateParentState="true" />
     </LinearLayout>
 
     <View style="@style/Widget.TVBro.MenuSeparator" />
@@ -72,8 +83,10 @@
         android:nextFocusDown="@+id/llMoveRight"
         android:nextFocusLeft="@+id/llMoveRight"
         android:nextFocusRight="@+id/llMoveRight">
-      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_forward" />
-      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/move_right" />
+      <ImageView style="@style/Widget.TVBro.MenuIcon" android:src="@drawable/ic_forward"
+        android:duplicateParentState="true" />
+      <TextView style="@style/Widget.TVBro.Text.MenuItem.Row" android:text="@string/move_right"
+        android:duplicateParentState="true" />
     </LinearLayout>
   </LinearLayout>
 </merge>

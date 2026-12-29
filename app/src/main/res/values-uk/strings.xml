@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-  <string name="app_name">TV Bro: браузер для ТБ</string>
+  <string name="app_name">Браузер</string>
   <string name="add">Додати</string>
   <string name="allow">Дозволити</string>
   <string name="bookmarks">Закладки</string>
@@ -41,7 +41,7 @@
   <string name="voice_search">Голосовий пошук</string>
   <string name="install">Встановити</string>
   <string name="turn_on_unknown_sources">Будь ласка, увімкніть системне налаштування «Невідомі джерела»</string>
-  <string name="turn_on_unknown_sources_for_app">Будь ласка, дозвольте TV Bro встановлювати додатки з «Невідомих джерел» у системних налаштуваннях</string>
+  <string name="turn_on_unknown_sources_for_app">Будь ласка, дозвольте браузеру встановлювати додатки з «Невідомих джерел» у системних налаштуваннях</string>
   <string name="voice_search_not_found">Додаток голосового пошуку не знайдено</string>
   <string name="msg_delete_history_all">Видалити усю історію?</string>
   <string name="new_version_dialog_title">Доступна нова версія</string>
@@ -51,7 +51,8 @@
   <string name="auto_check_for_updates">Автоматично перевіряти оновлення</string>
   <string name="update">Оновити</string>
   <string name="warning">Увага</string>
-  <string name="web_browser_optimized_for_tvs">Браузер, оптимізований для телевізорів</string>
+  <string name="web_browser_optimized_for_tvs">Браузер LichtOS, зроблений на вихідному коді TV Bro</string>
+  <string name="settings_original">TV Bro, на якому він зроблений</string>
   <string name="err_webview_can_not_link">Не вдалося підключитися до компонента WebView. Спробуйте спочатку встановити Android System WebView.</string>
   <string name="open_a_new_tab_here">Відкрити нову вкладку тут</string>
   <string name="tabs">Вкладки</string>
@@ -76,9 +77,8 @@
   <string name="direct_navigation_mode_title">Режим прямої навігації</string>
   <string name="direct_navigation_mode_message">Пряма навігація приховує курсор на екрані й передає натискання з пульта чи геймпада безпосередньо на вебсторінку, щоб сайти з підтримкою фокусу для ТБ або клавіатури могли виділяти посилання та елементи керування.\n\nЩоб вийти з цього режиму: натисніть «Назад» на пульті телевізора або утримуйте кнопку B на геймпаді.\n\nЦей режим найкраще працює з рушієм WebView: WebView підтримує переміщення фокусу сторінкою за допомогою D-pad.</string>
   <string name="incognito_mode">Режим анонімного перегляду</string>
-  <string name="incognito_mode_hint">Тепер ви можете переглядати сторінки приватно, і інші люди, які використовують цей пристрій, не бачитимуть ваших дій. TV Bro не зберігатиме історію переглядів, файли cookie, дані сайтів та інформацію, введену у форми.\n\nОднак завантаження та закладки буде збережено. Ваші дії все ще можуть бачити вебсайти, які ви відвідуєте, ваша організація чи інтернет-провайдер.</string>
+  <string name="incognito_mode_hint">Тепер ви можете переглядати сторінки приватно, і інші люди, які використовують цей пристрій, не бачитимуть ваших дій. Браузер не зберігатиме історію переглядів, файли cookie, дані сайтів та інформацію, введену у форми.\n\nОднак завантаження та закладки буде збережено. Ваші дії все ще можуть бачити вебсайти, які ви відвідуєте, ваша організація чи інтернет-провайдер.</string>
   <string name="don_t_show_again">Не показувати знову</string>
-  <string name="why_icon_changed">Чому змінився значок?</string>
   <string name="no_bookmarks_yet">Закладок ще немає</string>
   <string name="done">Готово</string>
   <string name="block_popups">Блокування спливаючих вікон</string>
@@ -87,8 +87,8 @@
   <string name="new_tab_blocked">Нову вкладку заблоковано</string>
   <string name="copy_to_clipboard">Копіювати в буфер обміну</string>
   <string name="copied_to_clipboard">Скопійовано в буфер обміну</string>
-  <string name="share_url">Поділитися URL</string>
-  <string name="open_in_external_application">Відкрити в зовнішньому додатку</string>
+  <string name="share_url">Поділитися посиланням</string>
+  <string name="open_in_external_application">В іншому додатку</string>
   <string name="external_app_open_error">Не вдалося знайти відповідний додаток</string>
   <string name="opened_in_app">Відкрито в %1$s</string>
   <string name="opened_in_other_app">Відкрито в іншому додатку</string>
@@ -99,8 +99,9 @@
     <item>Блокувати будь-які нові вікна (максимальне блокування)</item>
   </string-array>
   <string name="home_page">Домашня сторінка</string>
+  <string name="home_page_folder">Плитки</string>
   <string-array name="home_page_modes">
-    <item>Домашня сторінка TV Bro</item>
+    <item>Наша початкова сторінка</item>
     <item>Пошукова система</item>
     <item>Власна</item>
     <item>Порожня</item>
@@ -213,7 +214,7 @@
     <item quantity="other">%d папки</item>
   </plurals>
   <string name="import_summary">%1$s, %2$s</string>
-  <string name="import_summary_with_home_page">%1$s, %2$s, зокрема «Домашня сторінка»</string>
+  <string name="import_summary_with_home_page">%1$s, %2$s, зокрема «Плитки»</string>
   <string name="bookmarks_imported">Закладки імпортовано: додано %1$d, оновлено %2$d, пропущено %3$d</string>
   <string name="bookmarks_file_not_read">Не вдалося прочитати файл</string>
   <string name="no_bookmarks_in_file">У цьому файлі немає закладок</string>
@@ -288,16 +289,16 @@
   <string name="state_on">Увімк.</string>
   <string name="state_off">Вимк.</string>
   <plurals name="blocked_on_page">
-    <item quantity="one">Заблоковано на цій сторінці: %d</item>
-    <item quantity="few">Заблоковано на цій сторінці: %d</item>
-    <item quantity="many">Заблоковано на цій сторінці: %d</item>
-    <item quantity="other">Заблоковано на цій сторінці: %d</item>
+    <item quantity="one">Заблоковано: %d</item>
+    <item quantity="few">Заблоковано: %d</item>
+    <item quantity="many">Заблоковано: %d</item>
+    <item quantity="other">Заблоковано: %d</item>
   </plurals>
   <array name="popup_blocking_level_short">
-    <item>Не блокувати</item>
-    <item>Блокувати діалоги</item>
-    <item>Блокувати нові вкладки</item>
-    <item>Блокувати всі вікна</item>
+    <item>Можна</item>
+    <item>Без діалогів</item>
+    <item>Без вкладок</item>
+    <item>Не можна</item>
   </array>
 
   <!-- downloads and videos -->
@@ -347,7 +348,6 @@
   <string name="filter_other">Інше</string>
   <string name="open">Відкрити</string>
   <string name="copy_link">Копіювати посилання</string>
-  <string name="show_in_all_downloads">Показати в усіх завантаженнях</string>
   <string name="download_again">Завантажити знову</string>
   <string name="pause">Пауза</string>
   <string name="play">Відтворити</string>
@@ -375,23 +375,24 @@
   <string name="download_failed_named">Не вдалося завантажити: %s</string>
   <string name="videos_on_page">Відео на сторінці</string>
   <string name="no_videos_on_page">На цій сторінці не знайдено відео. Відео, які сторінка відтворює лише сама (захищені або передані її власним кодом), не можна відкрити в інших додатках.</string>
-  <string name="play_in_built_in_player">Відтворити в плеєрі TV Bro</string>
-  <string name="built_in_player">Плеєр TV Bro</string>
+  <string name="play_in_built_in_player">Відтворити у великому плеєрі</string>
+  <string name="built_in_player">Великий плеєр</string>
   <string name="player_menu_hint">Налаштування відео</string>
   <string name="video_osd_cursor">Курсор</string>
   <string name="site_player">Плеєр сайту</string>
-  <string name="site_player_plain">Плеєр сайту без панелі TV Bro</string>
-  <string name="player_opened">Відео відкрито в плеєрі TV Bro: плавніше й у повній роздільній здатності екрана</string>
+  <string name="site_player_plain">Плеєр сайту без нашої панелі</string>
+  <string name="player_opened">Відео відкрито у великому плеєрі: плавніше й у повній роздільній здатності екрана</string>
   <string name="player_fallback">Відео продовжиться в плеєрі сайту</string>
   <string name="player_for_site">Плеєр для цього сайту</string>
   <string name="player_for_site_default">За замовчуванням</string>
+  <string name="player_for_site_built_in">Вбудований</string>
   <string name="player_for_site_site">Сайт</string>
   <string name="player_for_site_plain">Лише сайт</string>
-  <string name="player_default_built_in">Зараз: плеєр TV Bro</string>
+  <string name="player_default_built_in">Зараз: великий плеєр</string>
   <string name="player_default_site">Зараз: плеєр сайту</string>
-  <string name="player_default_plain">Зараз: плеєр сайту без панелі TV Bro</string>
+  <string name="player_default_plain">Зараз: плеєр сайту без нашої панелі</string>
   <string name="built_in_player_summary">Плавніше, у повній роздільній здатності екрана</string>
-  <string name="site_player_summary">Керування відео з пульта, панель TV Bro</string>
+  <string name="site_player_summary">Керування відео з пульта, наша панель</string>
   <string name="site_player_plain_summary">Кнопки сайту, керування курсором</string>
   <string name="settings_video_player">Плеєр для відео</string>
   <string name="settings_video_player_summary">Для відео на весь екран. Для сайту можна вибрати свій у налаштуваннях сайту</string>
@@ -409,16 +410,16 @@
   <string name="player_error_format">Формат цього відео не підтримується</string>
   <string name="player_error_protected">Відео захищене від копіювання</string>
   <string name="player_error_other">Помилка відтворення: %s</string>
-  <string name="choose_video_caption">Виберіть, що грає: продовжимо з %s у плеєрі TV Bro</string>
+  <string name="choose_video_caption">Виберіть, що грає: продовжимо з %s у великому плеєрі</string>
   <string name="choose_video_same_length">Та сама довжина</string>
   <string name="choose_video_stay">Залишитися в плеєрі сайту</string>
   <string name="player_error">Не вдається відтворити це відео</string>
   <string name="player_back_to_page">Назад до сторінки</string>
-  <string name="page_video_hint">Дивитися в плеєрі TV Bro</string>
+  <string name="page_video_hint">Дивитися у великому плеєрі</string>
   <string name="key_back">Назад</string>
   <string name="playing_on_page">Відтворюється на сторінці</string>
   <string name="settings_match_frame_rate">Підлаштовувати частоту кадрів під відео</string>
-  <string name="settings_match_frame_rate_summary">Плеєр TV Bro перемикає телевізор на частоту кадрів відео, щоб воно відтворювалося плавно. Під час перемикання екран на мить гасне.</string>
+  <string name="settings_match_frame_rate_summary">Великий плеєр перемикає телевізор на частоту кадрів відео, щоб воно відтворювалося плавно. Під час перемикання екран на мить гасне.</string>
   <string name="player_quality">Якість</string>
   <string name="player_audio">Аудіо</string>
   <string name="player_subtitles">Субтитри</string>
@@ -476,7 +477,7 @@
   <string name="send_file_receiving">Отримання %s</string>
   <string name="send_file_received">%s отримано</string>
   <string name="send_file_not_saved">Не вдалося зберегти %s</string>
-  <string name="send_page_title">Надіслати в TV Bro</string>
+  <string name="send_page_title">Надіслати в браузер</string>
   <string name="send_page_open_title">Відкрити на телевізорі</string>
   <string name="send_page_address_hint">Адреса або запит</string>
   <string name="send_page_send">Надіслати</string>
@@ -486,7 +487,7 @@
   <string name="send_page_files_hint">Вони потраплять до завантажень телевізора.</string>
   <string name="send_page_sending">Надсилання %1$s… %2$s</string>
   <string name="send_page_saved">%1$s збережено на телевізорі</string>
-  <string name="send_page_need_permission">Дозвольте TV Bro на телевізорі зберігати файли й надішліть знову</string>
+  <string name="send_page_need_permission">Дозвольте браузеру на телевізорі зберігати файли й надішліть знову</string>
   <string name="send_page_storage">Телевізор не може зберегти файл</string>
   <string name="send_page_cancelled">Файл скасовано на телевізорі</string>
   <string name="send_page_failed">Щось пішло не так</string>
@@ -494,7 +495,7 @@
   <string name="send_page_offline">Телевізор не відповідає. Чи відкритий на ньому екран «Надіслати на цей TV»?</string>
 
   <!-- the settings screens -->
-  <string name="settings_search_and_home">Пошук і домашня сторінка</string>
+  <string name="settings_search_and_home">Пошук і початок</string>
   <string name="settings_sites">Сайти</string>
   <string name="settings_appearance">Вигляд</string>
   <string name="settings_remote">Пульт і курсор</string>
@@ -510,7 +511,7 @@
   <string name="settings_summary_advanced">Вебкеш, налагодження рушія, проксі</string>
   <string name="settings_summary_proxy_s">Проксі %s</string>
   <string name="settings_after_restart">Після перезапуску</string>
-  <string name="settings_restart_message">Перезапустіть TV Bro, щоб застосувати зміни</string>
+  <string name="settings_restart_message">Перезапустіть браузер, щоб застосувати зміни</string>
   <string name="settings_restart_now">Перезапустити</string>
   <string name="settings_turn_on">Увімкнути</string>
   <string name="settings_on">Увімкнено</string>
@@ -563,7 +564,7 @@
   <string name="settings_autoplay_summary">Відео та звуки запускаються без натискання</string>
   <string name="settings_group_videos">Відео</string>
   <string name="settings_video_hint">Підказка про відео на сторінці</string>
-  <string name="settings_video_hint_summary">Коли таке відео починає відтворюватися на сторінці, коротка підказка повідомляє, що його можна відтворити в плеєрі TV Bro</string>
+  <string name="settings_video_hint_summary">Коли таке відео починає відтворюватися на сторінці, коротка підказка повідомляє, що його можна відтворити у великому плеєрі</string>
   <string name="settings_group_ad_blocking">Блокування реклами</string>
   <string name="settings_block_ads">Блокувати рекламу</string>
   <string name="settings_block_ads_summary_tv">Блокування можна вимкнути для кожного сайту на його панелі</string>
@@ -708,15 +709,15 @@
   <string name="pin_repeat">Введіть PIN ще раз</string>
   <string name="pin_mismatch">PIN не збігся. Придумайте його знову.</string>
   <string name="pin_wait">Забагато невдалих спроб. Повторіть через %s</string>
-  <string name="pin_forgot">Забули PIN? Його прибирає лише очищення даних TV Bro в налаштуваннях пристрою, разом з усім, що зберігає браузер.</string>
+  <string name="pin_forgot">Забули PIN? Його прибирає лише очищення даних браузера в налаштуваннях пристрою, разом з усім, що зберігає браузер.</string>
   <string name="settings_kids_on">Увімкнено, основний профіль під PIN</string>
   <string name="settings_kids_about">Що це</string>
-  <string name="settings_kids_about_summary">Профіль для дітей зі своїми закладками, історією, вкладками та входами на сайти. Те, що зберігає основний профіль (сайти, на яких ви увійшли, ваша історія, налаштування), закрито PIN-кодом. У дитячому профілі немає налаштувань, режиму інкогніто та інших застосунків, а завантаження є, лише поки вони дозволені тут.\n\nВін захищає лише TV Bro, а не інші застосунки чи налаштування пристрою. Забутий PIN-код прибирається лише очищенням даних TV Bro.</string>
-  <string name="settings_kids_enable_summary">TV Bro відкриватиметься в дитячому профілі; основний запитає PIN</string>
+  <string name="settings_kids_about_summary">Профіль для дітей зі своїми закладками, історією, вкладками та входами на сайти. Те, що зберігає основний профіль (сайти, на яких ви увійшли, ваша історія, налаштування), закрито PIN-кодом. У дитячому профілі немає налаштувань, режиму інкогніто та інших застосунків, а завантаження є, лише поки вони дозволені тут.\n\nВін захищає лише браузер, а не інші застосунки чи налаштування пристрою. Забутий PIN-код прибирається лише очищенням даних браузера.</string>
+  <string name="settings_kids_enable_summary">Браузер відкриватиметься в дитячому профілі; основний запитає PIN</string>
   <string name="settings_kids_open">Відкрити дитячий профіль</string>
   <string name="settings_kids_open_summary">Повернення в основний профіль (у меню панелі) запитає PIN</string>
   <string name="settings_kids_lock">Блокувати основний профіль</string>
-  <string name="settings_kids_lock_summary">Коли TV Bro повертається в дитячий профіль після того, як зникає з екрана</string>
+  <string name="settings_kids_lock_summary">Коли браузер повертається в дитячий профіль після того, як зникає з екрана</string>
   <string name="settings_kids_lock_immediately">Одразу</string>
   <string name="settings_kids_lock_5">Через 5 хвилин</string>
   <string name="settings_kids_lock_30">Через 30 хвилин</string>
@@ -727,8 +728,8 @@
   <string name="settings_kids_disable">Вимкнути дитячий профіль</string>
   <string name="settings_kids_disable_summary">Блокування не буде; його закладки, історія та входи на сайти залишаться на пристрої</string>
   <string name="settings_kids_disable_button">Вимкнути</string>
-  <string name="settings_kids_disable_confirm">Вимкнути дитячий профіль? TV Bro більше не питатиме PIN.</string>
-  <string name="settings_kids_enabled">Дитячий профіль увімкнено: TV Bro тепер відкривається в ньому</string>
+  <string name="settings_kids_disable_confirm">Вимкнути дитячий профіль? Браузер більше не питатиме PIN.</string>
+  <string name="settings_kids_enabled">Дитячий профіль увімкнено: браузер тепер відкривається в ньому</string>
   <string name="settings_kids_pin_changed">PIN змінено</string>
   <string name="settings_channels_kids">Канали вимкнено</string>
   <string name="settings_channels_kids_summary">Вони показували б те, що зберігає основний профіль, тому вимкнені, поки ввімкнено дитячий профіль</string>
@@ -745,7 +746,7 @@
     <string name="settings_kids_downloads">Завантаження</string>
     <string name="settings_kids_downloads_summary">Файли із сайтів і застосунки, що з них встановлюються. Дитячий профіль бачить лише свої завантаження, основний бачить і їх</string>
     <string name="settings_kids_ask_who">Питати, хто дивиться</string>
-    <string name="settings_kids_ask_who_summary">Коли TV Bro відкривається після блокування основного профілю, вибрати профіль. Основний запитає PIN-код.</string>
+    <string name="settings_kids_ask_who_summary">Коли браузер відкривається після блокування основного профілю, вибрати профіль. Основний запитає PIN-код.</string>
     <string name="settings_kids_name">Назва профілю</string>
     <string name="settings_kids_name_summary">Що бачить дитина замість «Дитячий профіль», наприклад її ім’я</string>
     <string name="download_of_kids">Дитячий профіль</string>
@@ -769,7 +770,7 @@
         <item quantity="other">%s сайту</item>
     </plurals>
     <string name="settings_kids_site_lists_source">Звідки списки</string>
-    <string name="settings_kids_site_lists_source_summary">DNS-блоклисти HaGeZi (github.com/hagezi/dns-blocklists, GPL-3.0). TV Bro завантажує їх з інтернету й оновлює раз на місяць.</string>
+    <string name="settings_kids_site_lists_source_summary">DNS-блоклисти HaGeZi (github.com/hagezi/dns-blocklists, GPL-3.0). Браузер завантажує їх з інтернету й оновлює раз на місяць.</string>
     <string name="settings_kids_sites">Сайти</string>
     <string name="settings_kids_sites_filtered">Усі, крім відфільтрованих</string>
     <string name="settings_kids_sites_allowed">Лише дозволені</string>
@@ -794,4 +795,28 @@
     <string name="bar_layout_moving">↑ ↓ — перемістити, OK — готово</string>
     <string name="bar_layout_unavailable">Зараз недоступно</string>
     <string name="bar_layout_buttons">Кнопки: %1$d/%2$d</string>
+    <string name="library_find">Знайти</string>
+    <string name="history_erase">Стерти</string>
+    <string name="bookmark_folders">Теки</string>
+    <string name="bookmark_sites">Сайти</string>
+    <string name="start_tab">Початок</string>
+    <string name="all_tabs">Усі вкладки</string>
+    <string name="start_hello">Куди підемо?</string>
+    <string name="start_search">Що знайти?</string>
+    <string name="start_return">Повернутися до сторінки</string>
+    <string name="start_incognito">Без слідів</string>
+    <string name="start_incognito_hint">Історія, cookie та пошук не збережуться</string>
+    <string name="just_now">Щойно</string>
+    <string name="tab_hint_open">ОК: відкрити</string>
+    <string name="tab_hint_menu">Тримати ОК: меню</string>
+    <string name="start_remove_tile">Прибрати з початкової</string>
+    <string name="menu_your_browser">Твій браузер</string>
+    <string name="menu_this_page">Ця сторінка</string>
+    <string name="menu_zoom">Масштаб</string>
+    <string name="menu_incognito">Інкогніто</string>
+    <string name="menu_leave_incognito">Звичайні</string>
+    <string name="menu_downloads_active">Триває: %d</string>
+    <string name="tabs_regular">Звичайні</string>
+    <string name="tabs_close_all">Закрити всі</string>
+  <string name="suggestion_open_tab">Уже відкрита</string>
 </resources>

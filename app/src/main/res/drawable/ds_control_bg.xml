@@ -1,31 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A toolbar segment (inside a ds_control_group_bg group): control, focused (with the focus outline), selected -->
+<!-- Кнопка панели: в покое без фона, под пультом светится, с открытым меню сиреневая -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-            <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline" />
-        </shape>
+    <layer-list android:paddingMode="stack">
+        <item android:left="-42dp" android:top="-42dp" android:right="-42dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_round" />
+        <item><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
     </item>
     <item android:state_hovered="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlFocused" />
-            <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline" />
-        </shape>
+    <layer-list android:paddingMode="stack">
+        <item android:left="-42dp" android:top="-42dp" android:right="-42dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_round" />
+        <item><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
     </item>
     <item android:state_activated="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlSelected" />
-        </shape>
+    <shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_selected" /></shape>
     </item>
     <item android:state_selected="true">
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControlSelected" />
-        </shape>
+    <shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_selected" /></shape>
     </item>
     <item>
-        <shape android:shape="rectangle">
-            <solid android:color="?attr/tbColorDsControl" />
-        </shape>
+    <shape android:shape="rectangle"><corners android:radius="0dp" /><solid android:color="@android:color/transparent" /></shape>
     </item>
 </selector>

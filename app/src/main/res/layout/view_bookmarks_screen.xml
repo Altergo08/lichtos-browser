@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Закладки: разделы слева, справа папки карточками и сайты строками -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
+
+  <FrameLayout
+      android:id="@+id/flList"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:layout_marginTop="@dimen/look_list_top">
+
+    <com.phlox.tvwebbrowser.widgets.NearestFocusRecyclerView
+        android:id="@+id/rvItems"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="@dimen/look_list_start"
+        android:paddingTop="5dp"
+        android:paddingEnd="@dimen/look_list_end"
+        android:paddingBottom="@dimen/look_list_bottom" />
+
+    <TextView
+        style="@style/Widget.TVBro.Text.LookEmpty"
+        android:id="@+id/tvEmpty"
+        android:visibility="gone"
+        android:text="@string/no_bookmarks_yet" />
+  </FrameLayout>
+
+  <com.phlox.tvwebbrowser.activity.main.view.RailView
+      style="@style/Widget.TVBro.Rail"
+      android:id="@+id/vRail" />
+
+  <!-- своё название, адрес и папка закладки -->
+  <LinearLayout
+      android:id="@+id/llForm"
+      android:layout_width="460dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="@dimen/look_list_start"
+      android:layout_marginTop="78dp"
+      android:clipChildren="false"
+      android:orientation="vertical"
+      android:visibility="gone">
+
+    <TextView
+        style="@style/Widget.TVBro.Text.FieldLabel"
+        android:labelFor="@+id/etName"
+        android:text="@string/name" />
+
+    <EditText
+        style="@style/Widget.TVBro.Field.Ds"
+        android:id="@+id/etName"
+        android:inputType="text"
+        android:imeOptions="actionNext"
+        android:importantForAutofill="no" />
+
+    <TextView
+        style="@style/Widget.TVBro.Text.FieldLabel"
+        android:id="@+id/tvUrlLabel"
+        android:labelFor="@+id/etUrl"
+        android:text="@string/url" />
+
+    <EditText
+        style="@style/Widget.TVBro.Field.Ds"
+        android:id="@+id/etUrl"
+        android:inputType="textUri"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no" />
+
+    <TextView
+        style="@style/Widget.TVBro.Text.FieldLabel"
+        android:id="@+id/tvFolderLabel"
+        android:text="@string/folder" />
+
+    <LinearLayout
+        android:id="@+id/llFolder"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ds_panel_field_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/ds_panel_field_padding"
+        android:paddingEnd="@dimen/ds_panel_field_padding"
+        android:background="@drawable/ds_address_field_bg"
+        android:focusable="true"
+        android:clickable="true">
+
+      <ImageView
+          style="@style/Widget.TVBro.MenuIcon"
+          android:src="@drawable/ic_folder"
+      android:duplicateParentState="true" />
+
+      <TextView
+          style="@style/Widget.TVBro.Text.MenuItem.Row"
+          android:id="@+id/tvFolder"
+          tools:text="@string/bookmarks"
+      android:duplicateParentState="true" />
+
+      <ImageView
+          style="@style/Widget.TVBro.MenuIcon"
+          android:src="@drawable/ic_chevron_right"
+      android:duplicateParentState="true" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_panel_form_padding"
+        android:orientation="horizontal">
+
+      <TextView
+          style="@style/Widget.TVBro.TextButton.Ds"
+          android:id="@+id/btnDelete"
+          android:text="@string/delete" />
+
+      <Space
+          android:layout_width="0dp"
+          android:layout_height="0dp"
+          android:layout_weight="1" />
+
+      <TextView
+          style="@style/Widget.TVBro.TextButton.Ds"
+          android:id="@+id/btnCancel"
+          android:text="@string/cancel" />
+
+      <TextView
+          style="@style/Widget.TVBro.TextButton.Ds"
+          android:id="@+id/btnSave"
+          android:layout_marginStart="@dimen/ds_panel_buttons_gap"
+          android:fontFamily="sans-serif-medium"
+          android:text="@string/save" />
+    </LinearLayout>
+  </LinearLayout>
+
+  <LinearLayout
+      style="@style/Widget.TVBro.LibraryHeader"
+      android:id="@+id/llHeader">
+
+    <com.phlox.tvwebbrowser.activity.main.view.GradientTextView
+        style="@style/Widget.TVBro.Text.LookTitle"
+        android:id="@+id/tvTitle" />
+
+    <LinearLayout
+        style="@style/Widget.TVBro.LibraryButton"
+        android:id="@+id/llFind">
+
+      <ImageView
+          style="@style/Widget.TVBro.LibraryButtonIcon"
+          android:src="@drawable/ic_search" />
+
+      <TextView
+          style="@style/Widget.TVBro.LibraryButtonText"
+          android:text="@string/library_find" />
+    </LinearLayout>
+
+    <!-- поле поиска вместо кнопки «Найти» -->
+    <LinearLayout
+        android:id="@+id/llSearch"
+        android:layout_width="300dp"
+        android:layout_height="@dimen/look_library_button"
+        android:layout_marginStart="10dp"
+        android:addStatesFromChildren="true"
+        android:background="@drawable/ds_address_field_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="13dp"
+        android:paddingEnd="4dp"
+        android:visibility="gone">
+
+      <EditText
+          android:id="@+id/etSearch"
+          android:layout_width="0dp"
+          android:layout_height="match_parent"
+          android:layout_weight="1"
+          android:background="@null"
+          android:hint="@string/search_bookmarks"
+          android:imeOptions="actionSearch"
+          android:importantForAutofill="no"
+          android:inputType="text"
+          android:singleLine="true"
+          android:textColor="@color/look_ink"
+          android:textColorHint="@color/look_mute"
+          android:textSize="14.5sp" />
+
+      <ImageButton
+          style="@style/Widget.TVBro.LibrarySearchButton"
+          android:id="@+id/ibClearSearch"
+          android:contentDescription="@string/clear_search"
+          android:src="@drawable/ic_close"
+          android:visibility="gone" />
+
+      <ImageButton
+          style="@style/Widget.TVBro.LibrarySearchButton"
+          android:id="@+id/ibVoice"
+          android:contentDescription="@string/search_bookmarks_by_voice"
+          android:src="@drawable/ic_voice_search" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/Widget.TVBro.LibraryButton.Main"
+        android:id="@+id/llNewFolder">
+
+      <ImageView
+          style="@style/Widget.TVBro.LibraryButtonIcon"
+          android:src="@drawable/ic_create_new_folder" />
+
+      <TextView
+          style="@style/Widget.TVBro.LibraryButtonText"
+          android:text="@string/new_folder" />
+    </LinearLayout>
+
+    <ImageButton
+        style="@style/Widget.TVBro.LibraryMore"
+        android:id="@+id/ibMore"
+        android:contentDescription="@string/more_actions"
+        android:src="@drawable/ic_more_vert" />
+  </LinearLayout>
+</merge>

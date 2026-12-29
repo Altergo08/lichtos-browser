@@ -121,7 +121,11 @@ class PlayerScreenView @JvmOverloads constructor(
         CLOSED,
     }
 
-    private val vb = ViewPlayerScreenBinding.inflate(LayoutInflater.from(context), this)
+    //создаётся с первым видео: окно браузера появляется быстрее
+    private val built = lazy(LazyThreadSafetyMode.NONE) {
+        ViewPlayerScreenBinding.inflate(LayoutInflater.from(context), this).also { setUp(it) }
+    }
+    private val vb by built
     private lateinit var callback: Callback
     private lateinit var scope: LifecycleCoroutineScope
     /** Replaced when the playing one goes to the picture-in-picture window or comes back from it */
@@ -162,7 +166,9 @@ class PlayerScreenView @JvmOverloads constructor(
         override fun seekTo(position: Double) = player.seekTo(position)
         override fun seekBy(delta: Double) = player.seekBy(delta)
 
-        override fun renderOsd(osd: VideoModeController.Osd?) = vb.vOsd.render(osd)
+        override fun renderOsd(osd: VideoModeController.Osd?) {
+            if (osd != null || built.isInitialized()) vb.vOsd.render(osd)
+        }
 
         override fun onUpDown(down: Boolean): Boolean {
             if (down) showSettings() else if (pageMedia) close(Exit.SITE_PLAYER)
@@ -172,7 +178,11 @@ class PlayerScreenView @JvmOverloads constructor(
 
     init {
         visibility = GONE
-        showPageUnder(false)
+        setBackgroundColor(Color.BLACK)
+    }
+
+    private fun setUp(vb: ViewPlayerScreenBinding) {
+        vb.vOsd.render(null)
         //above the surface an engine draws its pages into (GeckoView): surfaces of the same layer are stacked in the
         //order they were made in, and the engine makes its own again when the activity comes back (picture-in-picture)
         (vb.vPlayer.videoSurfaceView as? SurfaceView)?.setZOrderMediaOverlay(true)

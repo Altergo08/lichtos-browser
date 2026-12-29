@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Стартовая страница браузера -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:orientation="vertical"
+      android:gravity="center_horizontal"
+      android:paddingStart="88dp"
+      android:paddingEnd="88dp"
+      android:clipChildren="false"
+      android:clipToPadding="false">
+
+    <com.phlox.tvwebbrowser.activity.main.view.GradientTextView
+        android:id="@+id/tvHello"
+        android:layout_width="wrap_content"
+        android:layout_height="58dp"
+        android:layout_marginTop="22dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/start_hello"
+        android:textColor="@color/look_white"
+        android:textSize="39sp" />
+
+    <TextView
+        android:id="@+id/tvIncognito"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingBottom="6dp"
+        android:text="@string/start_incognito_hint"
+        android:textColor="@color/look_soft"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/llSearch"
+        android:layout_width="500dp"
+        android:layout_height="50dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/look_search_bg"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="18dp">
+
+      <TextView
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:duplicateParentState="true"
+          android:text="@string/start_search"
+          android:textColor="@color/look_ink_soft"
+          android:textSize="17sp" />
+
+      <ImageView
+          android:layout_width="22dp"
+          android:layout_height="22dp"
+          android:duplicateParentState="true"
+          android:importantForAccessibility="no"
+          android:src="@drawable/ic_search"
+          app:tint="@color/look_icon" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/llTiles"
+        android:layout_width="wrap_content"
+        android:layout_height="102dp"
+        android:layout_marginTop="26dp"
+        android:clipChildren="false"
+        android:orientation="horizontal" />
+
+    <TextView
+        android:id="@+id/tvReturn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="13dp"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:text="@string/start_return"
+        android:textColor="@color/look_soft"
+        android:textSize="13.5sp"
+        android:visibility="invisible" />
+
+    <LinearLayout
+        android:id="@+id/llPages"
+        android:layout_width="match_parent"
+        android:layout_height="89dp"
+        android:layout_marginTop="8dp"
+        android:clipChildren="false"
+        android:orientation="horizontal" />
+  </LinearLayout>
+</merge>

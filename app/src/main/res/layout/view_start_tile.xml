@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Плитка сайта: выбранная крупнее, со светлой каймой и свечением -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="98dp"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:clipChildren="false"
+    android:focusable="true">
+
+  <View
+      android:id="@+id/vGlow"
+      android:layout_width="146dp"
+      android:layout_height="146dp"
+      android:layout_gravity="center_horizontal"
+      android:layout_marginTop="-37dp"
+      android:layout_marginStart="-24dp"
+      android:layout_marginEnd="-24dp"
+      android:alpha="0"
+      android:background="@drawable/ds_glow_round" />
+
+  <FrameLayout
+      android:id="@+id/flPicture"
+      android:layout_width="62dp"
+      android:layout_height="62dp"
+      android:layout_gravity="center_horizontal"
+      android:layout_marginTop="5dp"
+      android:duplicateParentState="true">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/look_tile_ring"
+        android:duplicateParentState="true" />
+
+    <FrameLayout
+        android:id="@+id/flIcon"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="center"
+        android:background="@color/look_tile">
+
+      <TextView
+          android:id="@+id/tvLetter"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:fontFamily="sans-serif-medium"
+          android:gravity="center"
+          android:includeFontPadding="false"
+          android:textColor="@color/look_lilac"
+          android:textSize="26sp"
+          tools:text="В" />
+
+      <ImageView
+          android:id="@+id/ivIcon"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:importantForAccessibility="no"
+          android:scaleType="fitCenter" />
+    </FrameLayout>
+  </FrameLayout>
+
+  <TextView
+      android:id="@+id/tvTitle"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_gravity="bottom"
+      android:layout_marginBottom="7dp"
+      android:ellipsize="end"
+      android:gravity="center"
+      android:includeFontPadding="false"
+      android:singleLine="true"
+      android:textColor="@color/look_icon_rest"
+      android:textSize="14sp"
+      tools:text="Википедия" />
+</FrameLayout>

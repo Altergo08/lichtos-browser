@@ -2,82 +2,61 @@ package com.phlox.tvwebbrowser.activity.main.view
 
 import android.content.Context
 import android.util.AttributeSet
-import android.view.FocusFinder
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
-import android.widget.LinearLayout
-import androidx.activity.OnBackPressedCallback
 import androidx.core.view.isVisible
-import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.TVBro
 import com.phlox.tvwebbrowser.activity.main.HistoryNavigator
 import com.phlox.tvwebbrowser.activity.main.HistoryNavigator.Screen
+import com.phlox.tvwebbrowser.activity.main.view.library.LibraryPlace
+import com.phlox.tvwebbrowser.activity.main.view.library.LibraryScreenView
 import com.phlox.tvwebbrowser.databinding.ViewDownloadsSectionBinding
 import com.phlox.tvwebbrowser.databinding.ViewHistoryRowBinding
 import com.phlox.tvwebbrowser.databinding.ViewHistoryScreenBinding
 import com.phlox.tvwebbrowser.model.HistoryItem
+import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.singleton.FaviconsPool
-import com.phlox.tvwebbrowser.utils.themeColor
+import com.phlox.tvwebbrowser.widgets.RoomyLayoutManager
 import com.phlox.tvwebbrowser.widgets.datedlist.DatedListAdapter
 import com.phlox.tvwebbrowser.widgets.datedlist.DatedRow
-import com.phlox.tvwebbrowser.widgets.datedlist.ListDividerDecoration
-import com.phlox.tvwebbrowser.widgets.datedlist.StickyHeaderDecoration
-import com.phlox.tvwebbrowser.widgets.datedlist.StickyHeaderLayoutManager
+import com.phlox.tvwebbrowser.widgets.datedlist.RowPlace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * The history on TV, over the whole window: the field of the search (with the number found) and Clear all
- * in the header, the history by days, the day pinned at the top while scrolling. OK opens the page of the
- * focused row (it says so), Right reaches its options, a long OK starts the selection mode, where OK
- * chooses rows and the header has Select all and Delete. Back leaves the selection mode, then closes the
- * screen; [onClosed] gives the focus back.
+ * The history on TV, over the whole window: the pages by days. OK opens the page of the focused row, Right
+ * reaches its options, a long OK starts the selection mode, where OK chooses rows and the header has Select
+ * all and Delete. Find turns into the field of the search. Back leaves the selection mode, then the search,
+ * then closes the screen; [onClosed] gives the focus back.
  */
 class HistoryScreenView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+) : LibraryScreenView(context, attrs) {
     private lateinit var scope: CoroutineScope
     private lateinit var menu: PopupMenuView
     private lateinit var navigator: HistoryNavigator
     private lateinit var callback: HistoryNavigator.ShellCallback
-    private lateinit var onClosed: () -> Unit
-    private val vb: ViewHistoryScreenBinding
+    private val vb = ViewHistoryScreenBinding.inflate(LayoutInflater.from(context), this)
+    override val rail: RailView get() = vb.vRail
     private val adapter = Adapter()
     private val binder = HistoryRowBinder(context)
     private var screen: Screen? = null
-
-    val backCallback = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() {
-            if (!navigator.onBack()) hide()
-        }
-    }
-
-    val isOpen: Boolean get() = isVisible
+    private var searchOpen = false
 
     init {
-        orientation = VERTICAL
-        visibility = GONE
-        //clicks and the cursor do not reach the page under it
-        isClickable = true
-        setBackgroundColor(context.themeColor(R.attr.tbColorDsSurface))
-        vb = ViewHistoryScreenBinding.inflate(LayoutInflater.from(context), this)
-        val stickyHeader = StickyHeaderDecoration(adapter)
-        vb.rvItems.layoutManager = StickyHeaderLayoutManager(context, stickyHeader)
+        setUpPlaces(LibraryPlace.HISTORY)
+        vb.rvItems.layoutManager = RoomyLayoutManager(context)
         vb.rvItems.itemAnimator = null
-        vb.rvItems.addItemDecoration(ListDividerDecoration(vb.rvItems, adapter, R.attr.tbColorDsLine, R.dimen.ds_border_hairline))
-        vb.rvItems.addItemDecoration(stickyHeader)
         vb.rvItems.adapter = adapter
-        vb.ibBack.setOnClickListener { if (!navigator.onBack()) hide() }
-        vb.llClearAll.setOnClickListener { navigator.clearAll() }
+        vb.llFind.setOnClickListener { openSearch() }
+        vb.llErase.setOnClickListener { if (navigator.isSelecting) navigator.deleteSelected() else navigator.clearAll() }
         vb.llSelectAll.setOnClickListener { navigator.selectAll() }
-        vb.llDelete.setOnClickListener { navigator.deleteSelected() }
         vb.ibClearSearch.setOnClickListener {
             vb.etSearch.setText("")
             vb.etSearch.requestFocus()
@@ -85,7 +64,7 @@ class HistoryScreenView @JvmOverloads constructor(
         vb.ibVoice.setOnClickListener {
             hideKeyboard()
             callback.startVoiceSearch { text ->
-                if (!isOpen) return@startVoiceSearch
+                if (!isOpen || !searchOpen) return@startVoiceSearch
                 vb.etSearch.setText(text)
                 vb.etSearch.setSelection(vb.etSearch.length())
             }
@@ -132,22 +111,42 @@ class HistoryScreenView @JvmOverloads constructor(
 
     /** Opens the history, the latest page focused */
     fun show() {
-        visibility = VISIBLE
-        backCallback.isEnabled = true
+        open()
         screen = null
+        searchOpen = false
         vb.etSearch.setText("")
         adapter.submitItems(emptyList())
+        renderHeader(null)
         navigator.start()
     }
 
-    fun hide() {
-        if (!isOpen) return
-        hideKeyboard()
+    override fun onClosing() {
         menu.hide()
         navigator.stop()
-        visibility = GONE
-        backCallback.isEnabled = false
-        onClosed()
+    }
+
+    override fun onBack(): Boolean {
+        if (navigator.onBack()) return true
+        if (!searchOpen) return false
+        closeSearch()
+        return true
+    }
+
+    private fun openSearch() {
+        searchOpen = true
+        vb.llSearch.isVisible = true
+        vb.etSearch.requestFocus()
+        renderHeader(screen)
+        showKeyboard(vb.etSearch)
+    }
+
+    private fun closeSearch() {
+        hideKeyboard()
+        searchOpen = false
+        vb.llFind.isVisible = true
+        vb.llFind.requestFocus()
+        vb.etSearch.setText("")
+        renderHeader(screen)
     }
 
     private fun render(screen: Screen, focus: HistoryNavigator.Focus?) {
@@ -168,17 +167,17 @@ class HistoryScreenView @JvmOverloads constructor(
         }
     }
 
-    private fun renderHeader(screen: Screen) {
-        val selecting = screen.selecting
-        vb.ibBack.setImageResource(if (selecting) R.drawable.ic_close else R.drawable.ic_back)
-        vb.ibBack.contentDescription = context.getString(if (selecting) R.string.leave_selection else R.string.back_to_browser)
-        vb.tvTitle.text = historyTitle(context, screen)
-        vb.llSearch.isVisible = !selecting
-        vb.tvFound.isVisible = !selecting && screen.searching
-        vb.tvFound.text = resources.getQuantityString(R.plurals.history_found, screen.items.size, screen.items.size)
-        vb.llClearAll.isVisible = !selecting
+    private fun renderHeader(screen: Screen?) {
+        val selecting = screen?.selecting == true
+        val empty = screen == null || screen.items.isEmpty()
+        vb.tvTitle.text = if (screen == null) context.getString(R.string.history) else historyTitle(context, screen)
+        vb.llSearch.isVisible = searchOpen && !selecting
+        vb.llFind.isVisible = !searchOpen && !selecting && !empty
+        vb.tvFound.isVisible = !selecting && screen?.searching == true
+        if (screen != null) vb.tvFound.text = resources.getQuantityString(R.plurals.history_found, screen.items.size, screen.items.size)
         vb.llSelectAll.isVisible = selecting
-        vb.llDelete.isVisible = selecting
+        vb.llErase.isVisible = ProfilePolicy.current.deleteHistory && (selecting || !searchOpen && !empty)
+        vb.tvErase.setText(if (selecting) R.string.delete else R.string.history_erase)
     }
 
     private fun showRowMenu(item: HistoryItem, anchor: View) {
@@ -189,7 +188,7 @@ class HistoryScreenView @JvmOverloads constructor(
         menu.show(anchor, items, alignEnd = true)
     }
 
-    /** Focuses the row of the [key], else the row at [index] (the last one if there are fewer), else the field */
+    /** Focuses the row of the [key], else the row at [index] (the last one if there are fewer), else the header */
     private fun focusRow(key: String?, index: Int) {
         val items = adapter.items
         var itemIndex = items.indexOfFirst { HistoryNavigator.keyOf(it.id) == key }
@@ -202,13 +201,15 @@ class HistoryScreenView @JvmOverloads constructor(
         val position = (0 until adapter.itemCount).firstOrNull {
             (adapter.row(it) as? DatedRow.Item)?.value?.id == id
         } ?: return
-        vb.rvItems.scrollToPosition(position)
+        //the day of the first row is seen above it
+        vb.rvItems.scrollToPosition(if (position == 1) 0 else position)
         requestRowFocus(position, ROW_FOCUS_ATTEMPTS)
     }
 
-    /** The field while it has a search (nothing found), else Back: a focused field may open the keyboard */
-    private fun focusHeader() {
-        if (vb.llSearch.isVisible && vb.etSearch.length() > 0) vb.etSearch.requestFocus() else vb.ibBack.requestFocus()
+    private fun focusHeader() = when {
+        vb.llSearch.isVisible -> vb.etSearch.requestFocus()
+        vb.llFind.isVisible -> vb.llFind.requestFocus()
+        else -> focusRail()
     }
 
     /** The row's view exists after the next layout of the list */
@@ -224,43 +225,21 @@ class HistoryScreenView @JvmOverloads constructor(
         }
     }
 
-    private fun hideKeyboard() {
-        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.hideSoftInputFromWindow(windowToken, 0)
-    }
-
-    /** Keys move the focus only inside the screen, not to the bar under it; Up from the list goes to the field */
-    override fun focusSearch(focused: View?, direction: Int): View? {
-        if (!isOpen) return super.focusSearch(focused, direction)
-        val next = FocusFinder.getInstance().findNextFocus(this, focused, direction) ?: return focused
-        if (direction == View.FOCUS_UP && vb.llSearch.isVisible && focused != null && isInside(focused, vb.rvItems) &&
-            isInside(next, vb.llHeader)) {
-            return vb.etSearch
-        }
-        return next
-    }
-
-    private fun isInside(view: View, parent: View): Boolean {
-        var current: View? = view
-        while (current != null) {
-            if (current === parent) return true
-            current = current.parent as? View
-        }
-        return false
-    }
-
     private inner class Adapter : DatedListAdapter<HistoryItem>(HistoryItemDiff) {
         override fun timeOf(item: HistoryItem) = item.time
 
-        override fun headerTitle(day: Long): String = sectionTitle(context, day)
+        override fun headerTitle(day: Long): String = longSectionTitle(context, day)
 
         override fun createHeaderViewHolder(parent: ViewGroup): HeaderViewHolder {
             val vb = ViewDownloadsSectionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             return HeaderViewHolder(vb.root, vb.tvTitle, ::headerTitle)
         }
 
-        override fun onCreateItemViewHolder(parent: ViewGroup): RecyclerView.ViewHolder =
+        override fun onCreateItemViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
             Holder(ViewHistoryRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+        override fun onBindPlace(holder: RecyclerView.ViewHolder, place: RowPlace) =
+            (holder as Holder).vb.llMain.setRowBackground(place.list)
 
         override fun onBindItem(holder: RecyclerView.ViewHolder, item: HistoryItem, payloads: List<Any>) =
             (holder as Holder).bind(item)
@@ -276,6 +255,7 @@ class HistoryScreenView @JvmOverloads constructor(
                 item?.let { navigator.onRowLongClick(it) }
                 true
             }
+            vb.llMain.setOnFocusChangeListener { _, focused -> vb.ibOptions.isSelected = focused }
             //the Menu key opens the options from the row and from its button
             val menuKey = View.OnKeyListener { _, keyCode, event ->
                 if (keyCode != KeyEvent.KEYCODE_MENU) return@OnKeyListener false
@@ -284,7 +264,6 @@ class HistoryScreenView @JvmOverloads constructor(
             }
             vb.llMain.setOnKeyListener(menuKey)
             vb.ibOptions.setOnKeyListener(menuKey)
-            vb.llMain.setOnFocusChangeListener { _, _ -> updateHint() }
             vb.ibOptions.setOnClickListener { item?.let { showRowMenu(it, vb.ibOptions) } }
         }
 
@@ -293,31 +272,14 @@ class HistoryScreenView @JvmOverloads constructor(
             val newIcon = this.item?.id != item.id || this.item?.url != item.url
             this.item = item
             binder.bind(item, screen, views, newIcon) { url -> loadFavicon(item, url) }
-            updateHint()
         }
 
         private fun loadFavicon(item: HistoryItem, url: String) {
             scope.launch {
                 val favicon = FaviconsPool.get(url) ?: return@launch
                 //the holder may show another item by now
-                if (this@Holder.item?.id != item.id) return@launch
-                ImageViewCompat.setImageTintList(vb.ivIcon, null)
-                vb.ivIcon.setImageBitmap(favicon)
+                if (this@Holder.item?.id == item.id) vb.ivIcon.setSiteIcon(favicon)
             }
-        }
-
-        /** The focused row tells what OK does */
-        private fun updateHint() {
-            val item = item
-            val screen = screen
-            val hint = when {
-                item == null || screen == null || !vb.llMain.hasFocus() -> 0
-                !screen.selecting -> R.string.open
-                !screen.isSelected(item) -> R.string.select
-                else -> 0
-            }
-            vb.tvHint.isVisible = hint != 0
-            if (hint != 0) vb.tvHint.setText(hint)
         }
     }
 

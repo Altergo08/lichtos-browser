@@ -1,11 +1,13 @@
 package com.phlox.tvwebbrowser.activity.main.view
 
 import android.content.Context
+import android.text.format.DateUtils
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
@@ -22,12 +24,13 @@ import com.phlox.tvwebbrowser.widgets.datedlist.startOfDay
 import java.text.DateFormat
 import java.util.Date
 
-/** The views of a row of the downloads screens (the TV panel and screen, the phone page) */
+/** The views of a row of the downloads screens (the TV screen, the phone page) */
 class DownloadRowViews(
     val icon: ImageView,
     val title: TextView,
     val caption: TextView,
-    val progress: ProgressBar,
+    /** Null if the row is only for downloads that ended */
+    val progress: ProgressBar?,
     /** The buttons for [DownloadsNavigator.rowButtonsOf], the unused ones are hidden */
     val buttons: List<ImageButton>,
     /** The button of the options, null if the row has none (the phone rows in progress) */
@@ -46,8 +49,8 @@ fun bindDownloadRow(item: DownloadItem, navigator: DownloadsNavigator, text: Dow
         else DownloadsNavigator.kindOf(item).icon)
     views.title.text = item.filename
     views.caption.text = text.caption(item, withHost, withDay)
-    views.progress.isVisible = item.isActive
-    if (item.isActive) {
+    views.progress?.isVisible = item.isActive
+    if (item.isActive && views.progress != null) {
         val known = item.size > 0
         views.progress.isIndeterminate = !known && item.status == Download.Status.IN_PROGRESS
         if (known) views.progress.progress = (item.bytesReceived * views.progress.max / item.size).toInt()
@@ -76,6 +79,18 @@ fun sectionTitle(context: Context, day: Long, now: Long = System.currentTimeMill
     }
 }
 
+/** The title of a section on TV: Today and Yesterday with their dates, the other days with the day of the week */
+fun longSectionTitle(context: Context, day: Long, now: Long = System.currentTimeMillis()): String {
+    if (day == DatedRow.PINNED_GROUP) return context.getString(R.string.in_progress)
+    val today = startOfDay(now)
+    val date = DateUtils.formatDateTime(context, day, DateUtils.FORMAT_SHOW_DATE)
+    return when (day) {
+        today, startOfDay(today - 1) -> context.getString(R.string.date_after_day, sectionTitle(context, day, now), date)
+        else -> DateUtils.formatDateTime(context, day, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY)
+            .replaceFirstChar { it.titlecase() }
+    }
+}
+
 @get:DrawableRes
 val Kind.icon: Int get() = when (this) {
     Kind.APP -> R.drawable.ic_app
@@ -83,6 +98,15 @@ val Kind.icon: Int get() = when (this) {
     Kind.IMAGE -> R.drawable.ic_image
     Kind.DOCUMENT -> R.drawable.ic_document
     Kind.OTHER -> R.drawable.ic_file
+}
+
+@get:ColorRes
+val Kind.color: Int get() = when (this) {
+    Kind.APP -> R.color.look_green
+    Kind.VIDEO -> R.color.look_pink
+    Kind.IMAGE -> R.color.look_sky
+    Kind.DOCUMENT -> R.color.look_amber
+    Kind.OTHER -> R.color.look_lilac
 }
 
 /** The name of the filter; null is All */
@@ -103,7 +127,6 @@ val Action.icon: Int get() = when (this) {
     Action.OPEN_FOLDER -> R.drawable.ic_folder
     Action.COPY_LINK -> R.drawable.ic_link
     Action.SHARE -> R.drawable.ic_share
-    Action.SHOW_IN_ALL -> R.drawable.ic_downloads
     Action.DOWNLOAD_AGAIN -> R.drawable.ic_refresh
     Action.PAUSE -> R.drawable.ic_pause
     Action.RESUME -> R.drawable.ic_play
@@ -119,7 +142,6 @@ val Action.label: Int get() = when (this) {
     Action.OPEN_FOLDER -> R.string.open_downloads_folder
     Action.COPY_LINK -> R.string.copy_link
     Action.SHARE -> R.string.share
-    Action.SHOW_IN_ALL -> R.string.show_in_all_downloads
     Action.DOWNLOAD_AGAIN -> R.string.download_again
     Action.PAUSE -> R.string.pause
     Action.RESUME -> R.string.resume

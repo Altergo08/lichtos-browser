@@ -22,6 +22,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.Locale
 import java.util.zip.CRC32
 
@@ -45,6 +46,8 @@ class AdBlockService(
     private val fetcher: ListFetcher = HttpListFetcher(),
     private val now: () -> Long = System::currentTimeMillis,
     language: String = Locale.getDefault().language,
+    /** Готовый фильтр, вложенный в программу: режет рекламу с первой страницы, пока списки не скачаны */
+    private val builtIn: () -> InputStream? = { null },
 ) {
     data class ListState(
         val id: String, val title: String, val enabled: Boolean,
@@ -85,6 +88,9 @@ class AdBlockService(
     @Volatile
     private var started = false
     private var updating = false
+    /** Работает вложенный фильтр: своих файлов списков у него нет */
+    @Volatile
+    private var onBuiltIn = false
     private val updates = ListUpdates()
 
     /**
@@ -98,7 +104,7 @@ class AdBlockService(
             initialize()
             if (!scheduleUpdates) return@launch
             //the first start downloads at once; later ones let the app and its pages start first
-            val missing = lock.withLock { store.enabledSources().any { !listFile(it.id).exists() } }
+            val missing = lock.withLock { !onBuiltIn && anyListMissing() }
             if (!missing) delay(START_DELAY_MS)
             while (true) {
                 update(force = false)
@@ -141,7 +147,7 @@ class AdBlockService(
         val changed = if (enabled) store.enabled.add(id) else store.enabled.remove(id)
         if (!changed) return@launchLocked
         store.save()
-        if (enabled && !listFile(id).exists()) updateLocked(force = false, only = id) else rebuild()
+        if (onBuiltIn || (enabled && !listFile(id).exists())) updateLocked(force = false, only = id) else rebuild()
     }
 
     /** Turns on the regional list [id] (null: none) and off the other regional ones */
@@ -152,7 +158,7 @@ class AdBlockService(
         if (id != null && id in regional) store.enabled += id
         if (store.enabled == before) return@launchLocked
         store.save()
-        if (id != null && !listFile(id).exists()) updateLocked(force = false, only = id) else rebuild()
+        if (onBuiltIn || (id != null && !listFile(id).exists())) updateLocked(force = false, only = id) else rebuild()
     }
 
     /** The address of the user's own list; "" for none */
@@ -163,7 +169,7 @@ class AdBlockService(
         store.forget(FilterListCatalog.CUSTOM)
         listFile(FilterListCatalog.CUSTOM).delete()
         store.save()
-        if (trimmed.isNotEmpty()) updateLocked(force = true, only = FilterListCatalog.CUSTOM) else rebuild()
+        if (onBuiltIn || trimmed.isNotEmpty()) updateLocked(force = true, only = FilterListCatalog.CUSTOM) else rebuild()
     }
 
     private fun launchLocked(block: suspend () -> Unit): Job = scope.launch(Dispatchers.IO) {
@@ -175,6 +181,12 @@ class AdBlockService(
 
     /** @return true when the engine of the file fits the lists, or there are no lists to build one of */
     private fun loadEngine(): Boolean {
+        //списки скачаны не все: вложенный фильтр полнее того, что из них выйдет
+        if (anyListMissing()) {
+            engine = readBuiltIn()
+            onBuiltIn = engine != null
+            if (onBuiltIn) return true
+        }
         if (availableSources().isEmpty()) {
             engine = null
             return true
@@ -195,13 +207,31 @@ class AdBlockService(
         }
     }
 
+    private fun readBuiltIn(): FilterEngine? {
+        if (store.enabledSources().map { it.id }.toSet() != FilterListCatalog.builtIn) return null
+        return try {
+            builtIn()?.use { FilterEngine.read(it.readBytes(), psl) }
+        } catch (e: AdblockFormatException) {
+            Log.w(TAG, "The built-in engine can not be used: ${e.message}")
+            null
+        } catch (e: IOException) {
+            Log.w(TAG, "No built-in engine: $e")
+            null
+        }
+    }
+
+    private fun anyListMissing() = store.enabledSources().any { !listFile(it.id).exists() }
+
     private fun updateLocked(force: Boolean, only: String?): Boolean {
+        val builtInAge = if (onBuiltIn) now() - (engine?.createdAt ?: 0) else Long.MAX_VALUE
+        if (!force && only == null && builtInAge < BUILT_IN_FRESH_MS) return true
         setUpdating(true)
         var ok = true
         var downloaded = false
         try {
             for (source in store.enabledSources()) {
-                if (only != null && source.id != only) continue
+                //вложенный фильтр нельзя дополнить одним списком, его заменяют все сразу
+                if (only != null && source.id != only && !onBuiltIn) continue
                 val meta = store.meta(source.id)
                 val file = listFile(source.id)
                 if (!force && !updates.isDue(meta, file.exists(), now())) continue
@@ -228,6 +258,8 @@ class AdBlockService(
                 }
                 store.save()
             }
+            //пока скачано не всё, вложенный фильтр лучше неполного
+            if (onBuiltIn && anyListMissing()) return ok
             if (downloaded || engine?.fingerprint != fingerprint()) rebuild()
         } finally {
             setUpdating(false)
@@ -239,6 +271,7 @@ class AdBlockService(
         val sources = availableSources()
         if (sources.isEmpty()) {
             engine = null
+            onBuiltIn = false
             engineFile.delete()
             publish()
             return
@@ -264,10 +297,14 @@ class AdBlockService(
                 Log.e(TAG, "Can not write the engine file", e)
             }
             engine = built
+            onBuiltIn = false
             store.save()
             Log.i(TAG, "Engine built: ${built.filterCount} filters of ${sources.map { it.id }}")
         } catch (e: Exception) {
             Log.e(TAG, "Can not build the engine", e)
+        } catch (e: OutOfMemoryError) {
+            //сборка просит много памяти за раз: остаётся прежний фильтр, а браузер не падает
+            Log.e(TAG, "No memory to build the engine", e)
         } finally {
             Process.setThreadPriority(tid, priority)
         }
@@ -314,7 +351,7 @@ class AdBlockService(
         statusFlow.value = Status(
             loaded = loaded.isCompleted, updating = updating, lists = lists, customUrl = store.customUrl,
             filters = engine?.filterCount ?: 0, skipped = available.sumOf { it.skipped },
-            lastUpdate = enabled.maxOfOrNull { store.meta(it.id).lastSuccess } ?: 0,
+            lastUpdate = if (onBuiltIn) engine?.createdAt ?: 0 else enabled.maxOfOrNull { store.meta(it.id).lastSuccess } ?: 0,
         )
     }
 
@@ -338,6 +375,8 @@ class AdBlockService(
 
         private const val HOUR_MS = ListUpdates.HOUR_MS
         private const val START_DELAY_MS = 30_000L
+        /** Вложенный фильтр моложе этого не обновляется: пересборка на слабом процессоре заметна */
+        private const val BUILT_IN_FRESH_MS = 7 * 24 * HOUR_MS
         private const val CHECK_INTERVAL_MS = 6 * HOUR_MS
     }
 }

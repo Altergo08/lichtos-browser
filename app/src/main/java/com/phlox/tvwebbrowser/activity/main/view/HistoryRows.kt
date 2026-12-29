@@ -39,7 +39,7 @@ class HistoryRowViews(
 class HistoryRowBinder(private val context: Context) {
     private val timeFormat: DateFormat = android.text.format.DateFormat.getTimeFormat(context)
     private val iconTint = ColorStateList.valueOf(context.themeColor(R.attr.tbColorDsIcon))
-    private val markColor = context.themeColor(R.attr.tbColorDsControlSelected)
+    private val markColor = context.getColor(R.color.look_mark)
 
     /**
      * @param newIcon true when the row does not show the favicon of the [item] yet: [loadFavicon] is
@@ -74,7 +74,7 @@ class HistoryRowBinder(private val context: Context) {
         }
         if (newIcon) {
             ImageViewCompat.setImageTintList(views.icon, iconTint)
-            views.icon.setImageResource(R.drawable.ic_not_available)
+            views.icon.setImageResource(R.drawable.ic_globe)
             loadFavicon(item.url)
         }
         return true

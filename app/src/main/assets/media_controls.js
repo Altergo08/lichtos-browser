@@ -282,9 +282,10 @@ function tvBroWatchMedia(send, frames) {
             if (windows.length) reportTime();
         }, 1000);
     }
-    // a frame that goes away (or into the back-forward cache) has no media for the app
-    window.addEventListener('pagehide', function() {
-        post(JSON.stringify({media: false}));
+    // a frame that goes away has no media for the app. A page that goes into the back-forward cache must not tell
+    // it: the engine drops a hidden page that posts a message, and the app forgets its media by itself then
+    window.addEventListener('pagehide', function(e) {
+        if (!e.persisted) post(JSON.stringify({media: false}));
         lastState = '';
     }, true);
     window.addEventListener('pageshow', function(e) {

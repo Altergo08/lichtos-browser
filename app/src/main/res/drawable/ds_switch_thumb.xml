@@ -1,21 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The thumb of a switch: the surface in a strong line when off, the icon color when on -->
+<!-- Кружок переключателя: поля по бокам даёт дорожка, сверху и снизу он сам (по высоте его растягивают на всю дорожку) -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true">
-        <inset android:inset="@dimen/ds_settings_switch_thumb_inset">
-            <shape android:shape="oval">
-                <size android:width="@dimen/ds_settings_switch_thumb" android:height="@dimen/ds_settings_switch_thumb" />
-                <solid android:color="?attr/tbColorDsIcon" />
-            </shape>
-        </inset>
+        <layer-list>
+            <item android:top="@dimen/ds_settings_switch_thumb_inset" android:bottom="@dimen/ds_settings_switch_thumb_inset">
+                <shape android:shape="oval">
+                    <size android:width="@dimen/ds_settings_switch_thumb" android:height="@dimen/ds_settings_switch_thumb" />
+                    <solid android:color="@color/look_white" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:state_focused="true">
+        <layer-list>
+            <item android:top="@dimen/ds_settings_switch_thumb_inset" android:bottom="@dimen/ds_settings_switch_thumb_inset">
+                <shape android:shape="oval">
+                    <size android:width="@dimen/ds_settings_switch_thumb" android:height="@dimen/ds_settings_switch_thumb" />
+                    <solid android:color="@color/look_focus_ink_soft" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
     <item>
-        <inset android:inset="@dimen/ds_settings_switch_thumb_inset">
-            <shape android:shape="oval">
-                <size android:width="@dimen/ds_settings_switch_thumb" android:height="@dimen/ds_settings_switch_thumb" />
-                <solid android:color="?attr/tbColorDsSurface" />
-                <stroke android:color="?attr/tbColorDsLineStrong" android:width="@dimen/ds_border_hairline" />
-            </shape>
-        </inset>
+        <layer-list>
+            <item android:top="@dimen/ds_settings_switch_thumb_inset" android:bottom="@dimen/ds_settings_switch_thumb_inset">
+                <shape android:shape="oval">
+                    <size android:width="@dimen/ds_settings_switch_thumb" android:height="@dimen/ds_settings_switch_thumb" />
+                    <solid android:color="@color/look_soft" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
 </selector>

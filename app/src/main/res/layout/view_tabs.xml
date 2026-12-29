@@ -1,21 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-The tab strip: the tabs, then the new tab button, which stays right after the last tab and stays
-visible when the tabs scroll (the tabs shrink to the room left by the button).
+Верхний ряд: сколько вкладок (открывает их все), сами вкладки, новая вкладка, часы.
+Плюс стоит сразу за последней вкладкой и не уезжает, когда вкладок много.
 -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
 
+  <FrameLayout
+      android:id="@+id/btnAllTabs"
+      android:layout_width="@dimen/ds_size_tab_height"
+      android:layout_height="@dimen/ds_size_tab_height"
+      android:background="@drawable/ds_new_tab_button_bg"
+      android:focusable="true"
+      android:clickable="true"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent">
+
+    <TextView
+        android:id="@+id/tvCount"
+        android:layout_width="23dp"
+        android:layout_height="23dp"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:background="@drawable/look_count_bg"
+        android:duplicateParentState="true"
+        android:fontFamily="sans-serif-medium"
+        android:textSize="12sp"
+        android:textColor="?attr/tbColorDsIcon"
+        tools:text="5" />
+  </FrameLayout>
+
   <androidx.recyclerview.widget.RecyclerView
       android:id="@+id/rvTabs"
       android:layout_width="wrap_content"
       android:layout_height="match_parent"
+      android:layout_marginStart="5dp"
+      android:clipChildren="false"
+      android:overScrollMode="never"
       app:layout_constrainedWidth="true"
       app:layout_constraintHorizontal_chainStyle="packed"
       app:layout_constraintHorizontal_bias="0"
-      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintStart_toEndOf="@+id/btnAllTabs"
       app:layout_constraintEnd_toStartOf="@+id/btnAdd"
       app:layout_constraintTop_toTopOf="parent"
       app:layout_constraintBottom_toBottomOf="parent" />
@@ -25,12 +53,25 @@ visible when the tabs scroll (the tabs shrink to the room left by the button).
       android:id="@+id/btnAdd"
       android:layout_width="@dimen/ds_size_tab_height"
       android:layout_height="@dimen/ds_size_tab_height"
-      android:layout_marginStart="@dimen/ds_new_tab_button_gap"
+      android:layout_marginEnd="14dp"
       android:padding="@dimen/ds_new_tab_icon_padding"
       android:background="@drawable/ds_new_tab_button_bg"
       android:src="@drawable/ic_add"
       android:contentDescription="@string/new_tab"
       app:layout_constraintStart_toEndOf="@+id/rvTabs"
+      app:layout_constraintEnd_toStartOf="@+id/tcClock"
+      app:layout_constraintTop_toTopOf="parent" />
+
+  <TextClock
+      android:id="@+id/tcClock"
+      android:layout_width="wrap_content"
+      android:layout_height="@dimen/ds_size_tab_height"
+      android:gravity="center"
+      android:includeFontPadding="false"
+      android:format12Hour="HH:mm"
+      android:format24Hour="HH:mm"
+      android:textColor="@color/look_white"
+      android:textSize="21sp"
       app:layout_constraintEnd_toEndOf="parent"
-      app:layout_constraintBottom_toBottomOf="parent" />
+      app:layout_constraintTop_toTopOf="parent" />
 </merge>

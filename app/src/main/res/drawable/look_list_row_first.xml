@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Первая строка длинного списка, под пультом шире соседних -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <layer-list android:paddingMode="stack">
+            <item android:left="-47dp" android:top="-42dp" android:right="-47dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_pill" />
+            <item android:left="-5dp" android:right="-5dp"><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+        </layer-list>
+    </item>
+    <item android:state_focused="true">
+        <layer-list android:paddingMode="stack">
+            <item android:left="-47dp" android:top="-42dp" android:right="-47dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_pill" />
+            <item android:left="-5dp" android:right="-5dp"><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+        </layer-list>
+    </item>
+    <item android:state_hovered="true">
+        <layer-list android:paddingMode="stack">
+            <item android:left="-47dp" android:top="-42dp" android:right="-47dp" android:bottom="-42dp" android:drawable="@drawable/ds_glow_pill" />
+            <item android:left="-5dp" android:right="-5dp"><shape android:shape="rectangle"><corners android:radius="100dp" /><solid android:color="@color/look_focus" /></shape></item>
+        </layer-list>
+    </item>
+    <item android:state_activated="true"><shape android:shape="rectangle"><corners android:topLeftRadius="@dimen/look_radius_group" android:topRightRadius="@dimen/look_radius_group" android:bottomLeftRadius="@dimen/look_radius_row" android:bottomRightRadius="@dimen/look_radius_row" /><solid android:color="@color/look_selected" /></shape></item>
+    <item><shape android:shape="rectangle"><corners android:topLeftRadius="@dimen/look_radius_group" android:topRightRadius="@dimen/look_radius_group" android:bottomLeftRadius="@dimen/look_radius_row" android:bottomRightRadius="@dimen/look_radius_row" /><solid android:color="@color/look_row" /></shape></item>
+</selector>

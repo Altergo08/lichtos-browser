@@ -128,6 +128,27 @@ class BrowserControllerTabsTest {
         restarted.clear()
     }
 
+    /** What the browser started after this one would open on */
+    private fun nextStartIsOnHomePage(): Boolean {
+        awaitWrites()
+        val restarted = BrowserController()
+        var home: Boolean? = null
+        awaitWrite(restarted.modelScope.launch { home = restarted.startsOnHomePage() })
+        restarted.clear()
+        return home!!
+    }
+
+    @Test
+    fun homePageIsKnownBeforeTheTabsAreLoaded() {
+        assertTrue(nextStartIsOnHomePage())
+        val (a) = open("https://a.com/")
+        assertFalse(nextStartIsOnHomePage())
+        open(Config.HOME_URL_ALIAS)
+        assertTrue(nextStartIsOnHomePage())
+        controller.changeTab(a)
+        assertFalse(nextStartIsOnHomePage())
+    }
+
     @Test
     fun selectionIsStoredWhenTheTabChanges() {
         val (a, b) = open("https://a.com/", "https://b.com/")
@@ -470,6 +491,22 @@ class BrowserControllerTabsTest {
         open("https://b.com/")
         idle()
         assertEquals(1, a.fakeEngine.trims)
+    }
+
+    @Test
+    fun aTabTheUserOpenedReturnsToTheOneTheyWereIn() {
+        val (c, b, a) = open("https://c.com/", "https://b.com/", "https://a.com/")
+        controller.changeTab(c)
+        c.returnTab = a
+        assertTrue(controller.hasOpenerTab())
+        controller.returnToOpenerTab()
+        assertSame(a, current)
+        assertFalse(c in controller.tabsStates)
+
+        //nowhere to return: the tab is closed
+        a.returnTab = b
+        controller.closeTab(b)
+        assertFalse(controller.hasOpenerTab())
     }
 
     @Test

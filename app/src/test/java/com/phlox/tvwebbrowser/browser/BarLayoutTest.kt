@@ -9,10 +9,10 @@ import org.junit.Test
 class BarLayoutTest {
     @Test
     fun theDefaultIsTheBarAsItWas() {
-        assertTrue(BarLayout.DEFAULT.closeButton)
-        assertEquals(listOf(NAVIGATE_BACK, NAVIGATE_FORWARD, REFRESH_PAGE), BarLayout.DEFAULT.start)
-        assertEquals(listOf(PAGE_VIDEOS, BOOKMARKS, DOWNLOADS, INCOGNITO), BarLayout.DEFAULT.end)
-        assertEquals(listOf(FIND_IN_PAGE, HISTORY, SEND_TO_TV, SETTINGS, SWITCH_PROFILE), BarLayout.DEFAULT.menu)
+        assertFalse(BarLayout.DEFAULT.closeButton)
+        assertEquals(listOf(NAVIGATE_BACK, NAVIGATE_FORWARD, REFRESH_PAGE, NAVIGATE_HOME), BarLayout.DEFAULT.start)
+        assertEquals(listOf(DOWNLOADS, HISTORY), BarLayout.DEFAULT.end)
+        assertEquals(listOf(BOOKMARKS, CLEAR_BROWSING_DATA, FIND_IN_PAGE, PAGE_VIDEOS, SETTINGS, SWITCH_PROFILE), BarLayout.DEFAULT.menu)
         assertEquals(BarLayout.DEFAULT, BarLayout.DEFAULT.normalized())
     }
 
@@ -75,15 +75,15 @@ class BarLayoutTest {
     @Test
     fun actionsAddedSinceGoWhereTheDefaultHasThem() {
         val kept = BarLayout(true, listOf(NAVIGATE_HOME), listOf(BOOKMARKS), listOf(SETTINGS)).encode()
-        //as if HISTORY and INCOGNITO came after the layout was kept
+        //as if HISTORY and FIND_IN_PAGE came after the layout was kept
         val older = kept.lines().joinToString("\n") { line ->
             if (line.startsWith("known=")) "known=" + line.removePrefix("known=").split(',')
-                .filter { it != "history" && it != "incognito" }.joinToString(",") else line
+                .filter { it != HISTORY.id && it != FIND_IN_PAGE.id }.joinToString(",") else line
         }
         val layout = BarLayout.decode(older)
-        assertEquals(listOf(BOOKMARKS, INCOGNITO), layout.end)
-        assertEquals(listOf(SETTINGS, HISTORY), layout.menu)
+        assertEquals(listOf(BOOKMARKS, HISTORY), layout.end)
+        assertEquals(listOf(SETTINGS, FIND_IN_PAGE), layout.menu)
         //an action the user took away stays away
-        assertFalse(INCOGNITO in BarLayout.decode(kept).end)
+        assertFalse(HISTORY in BarLayout.decode(kept).end)
     }
 }

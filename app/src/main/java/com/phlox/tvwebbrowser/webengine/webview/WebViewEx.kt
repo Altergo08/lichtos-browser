@@ -80,6 +80,12 @@ import java.util.UUID
 open class WebViewEx(context: Context, val callback: Callback, val jsInterface: AndroidJSInterface,
                      val profile: String? = null) : WebView(context) {
     companion object {
+        /** Цвет из theme-color страницы, приведённый самим движком к виду "#rrggbb" */
+        private const val SITE_COLOR_JS = "(function(){var all=document.querySelectorAll('meta[name=\"theme-color\"]');" +
+            "for(var i=0;i<all.length;i++){var m=all[i];if(m.media&&!matchMedia(m.media).matches)continue;" +
+            "var c=document.createElement('canvas').getContext('2d');c.fillStyle='#000000';c.fillStyle=m.content;" +
+            "return c.fillStyle}return ''})()"
+
         val TAG = WebViewEx::class.java.simpleName
         const val WEB_VIEW_TAG = "TV Bro WebView"
         const val INTERNAL_SCHEME = "internal://"
@@ -92,7 +98,6 @@ open class WebViewEx(context: Context, val callback: Callback, val jsInterface: 
     @Suppress("unused")
     private val profileSet = profile?.let { WebViewCompat.setProfile(this, it) }
     private var virtualCursorMode: Boolean = true
-    private var genericInjects: String? = null
     private var webChromeClient_: WebChromeClient
     private var fullscreenViewCallback: WebChromeClient.CustomViewCallback? = null
     private var pickFileCallback: ValueCallback<Array<Uri>>? = null
@@ -180,6 +185,8 @@ open class WebViewEx(context: Context, val callback: Callback, val jsInterface: 
         fun onPageStarted(url: String?)
         fun onScrolled(scrollY: Int, dy: Int)
         fun onPageFinished(url: String?)
+        fun onPageVisible(url: String?)
+        fun onSiteColor(url: String?, color: String?)
         fun onPageCertificateError(url: String?)
         fun isDialogsBlockingEnabled(): Boolean
         fun onBlockedAd(url: Uri)
@@ -217,6 +224,10 @@ open class WebViewEx(context: Context, val callback: Callback, val jsInterface: 
             domStorageEnabled = true
             allowContentAccess = false
             cacheMode = WebSettings.LOAD_DEFAULT
+            //«Назад» показывает прошлую страницу сразу: она ждёт в памяти целиком, а не грузится заново
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
+                WebSettingsCompat.setBackForwardCacheEnabled(this, true)
+            }
             mediaPlaybackRequiresUserGesture = !config.allowAutoplayMedia
             setGeolocationEnabled(true)
             javaScriptCanOpenWindowsAutomatically = false
@@ -447,25 +458,16 @@ open class WebViewEx(context: Context, val callback: Callback, val jsInterface: 
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val currentPageUrl = currentOriginalUrl
 
-                if (currentPageUrl != null && currentPageUrl.toString().startsWith(Config.HOME_PAGE_URL,
-                        ignoreCase = true)) {
+                //Смотрим на сам адрес, а не на открытую страницу: по «Назад» домашнюю просят, пока на экране ещё сайт.
+                val homeAsset = HomePageHelper.assetPath(request.url.toString())
+                if (homeAsset != null) {
+                    if (request.isForMainFrame) requestPageUrl = request.url
+                    return HomePageHelper.getWebResourceResponseFromAssets(view.context, homeAsset)
+                        ?: HomePageHelper.notFound()
+                }
+                if (HomePageHelper.isHome(requestPageUrl) || HomePageHelper.isHome(currentPageUrl)) {
                     HomePageHelper.shouldInterceptRequest(view, request)?.let {
                         return it
-                    }
-                    if (request.url.toString().startsWith(Config.HOME_PAGE_URL)) {
-                        var relativePath = request.url.toString().substring(Config.HOME_PAGE_URL.length)
-                        if (relativePath.isEmpty() || relativePath == "/") {
-                            relativePath = "index.html"
-                        }
-                        val assetsPath = "pages/home/$relativePath"
-                        val response = HomePageHelper.getWebResourceResponseFromAssets(view.context, assetsPath)
-                        if (response != null) {
-                            Log.d(TAG, "shouldInterceptRequest url: ${request.url} -> $assetsPath")
-                            return response
-                        } else {
-                            Log.w(TAG, "shouldInterceptRequest url: ${request.url} -> not found in assets")
-                        }
-                        return response ?: super.shouldInterceptRequest(view, request)
                     }
                 }
 
@@ -515,6 +517,12 @@ open class WebViewEx(context: Context, val callback: Callback, val jsInterface: 
                 callback.onPageStarted(url)
             }
 
+            override fun onPageCommitVisible(view: WebView, url: String?) {
+                super.onPageCommitVisible(view, url)
+                callback.onPageVisible(url)
+                evaluateJavascript(SITE_COLOR_JS) { callback.onSiteColor(url, it?.trim('"')) }
+            }
+
             override fun onPageFinished(view: WebView, url: String?) {
                 super.onPageFinished(view, url)
                 Log.d(TAG, "onPageFinished url: $url")
@@ -524,7 +532,6 @@ open class WebViewEx(context: Context, val callback: Callback, val jsInterface: 
                     if (errorPage.url == url) showErrorPage(errorPage)
                 }
                 callback.onPageFinished(url)
-                evaluateJavascript(getGenericJSInjects(), null)
                 mediaControls.onPageFinished()
                 elementHiding.onPageFinished()
                 pageZoom.onPageFinished()
@@ -789,16 +796,6 @@ open class WebViewEx(context: Context, val callback: Callback, val jsInterface: 
         SslError.SSL_DATE_INVALID -> context.getString(R.string.ssl_date_invalid)
         SslError.SSL_INVALID -> context.getString(R.string.ssl_invalid)
         else -> ""
-    }
-
-    private fun getGenericJSInjects(): String {
-        var injects = genericInjects
-        if (injects == null) {
-            injects =
-                context.assets.open("generic_injects.js").bufferedReader().use { it.readText() }
-            genericInjects = injects
-        }
-        return injects
     }
 
     fun renderThumbnail(bitmap: Bitmap?): Bitmap? {

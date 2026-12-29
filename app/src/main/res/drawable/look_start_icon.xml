@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Значок стартовой -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><gradient android:angle="315" android:startColor="#8F7BFF" android:endColor="#6FB3FF" /><size android:width="22dp" android:height="22dp" /></shape></item>
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp" android:drawable="@drawable/ic_globe" />
+</layer-list>

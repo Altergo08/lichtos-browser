@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Раздел в списке слева: цветной кружок со значком и название -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:background="@drawable/look_rail_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="9dp"
+    android:paddingEnd="12dp">
+
+  <ImageView
+      android:id="@+id/ivIcon"
+      android:layout_width="28dp"
+      android:layout_height="28dp"
+      android:background="@drawable/look_dot"
+      android:importantForAccessibility="no"
+      android:padding="6dp"
+      app:tint="@color/look_focus_ink"
+      tools:src="@drawable/ic_history" />
+
+  <TextView
+      android:id="@+id/tvLabel"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="12dp"
+      android:layout_weight="1"
+      android:duplicateParentState="true"
+      android:ellipsize="end"
+      android:singleLine="true"
+      android:textColor="@color/look_ink"
+      android:textSize="16sp"
+      tools:text="@string/history" />
+
+  <TextView
+      style="@style/Widget.TVBro.Text.SettingsTag"
+      android:id="@+id/tvBadge"
+      android:layout_marginStart="@dimen/ds_settings_tag_gap"
+      android:duplicateParentState="true"
+      android:visibility="gone"
+      tools:text="Update" />
+</LinearLayout>

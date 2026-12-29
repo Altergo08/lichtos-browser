@@ -13,17 +13,19 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.LayoutRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.main.AddressSuggestions.Row
 import com.phlox.tvwebbrowser.singleton.FaviconsPool
 import com.phlox.tvwebbrowser.utils.themeColor
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
  * The list of the address suggestions ([com.phlox.tvwebbrowser.activity.main.AddressSuggestions]): under the
- * address of the TV bar, above the phone bar. Its rows are not focusable, the focus stays in the address
+ * TV bar, above the phone bar. Its rows are not focusable, the focus stays in the address
  * field: on TV the D-pad chooses a row from the field ([moveHighlight], drawn as selected), a tap or a click
  * opens one ([onOpen]); the arrow of a search puts its text into the field ([onFill]). Hidden without rows.
  */
@@ -32,7 +34,8 @@ class AddressSuggestionsView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs) {
     /**
      * The layout of a row: the favicon (ivIcon), the title (tvTitle), the address (tvCaption) and the arrow
-     * of a search (ibFill)
+     * of a search (ibFill); on TV also the icon of a search (ivSearch, else ivIcon shows it) and the marks of
+     * a page (tvOpenTab, ivBookmark)
      */
     @LayoutRes
     var rowLayout = R.layout.view_address_suggestion_row
@@ -50,6 +53,9 @@ class AddressSuggestionsView @JvmOverloads constructor(
     var onFill: ((text: String) -> Unit)? = null
     /** Gives the favicon of a url (tests give none: the pool loads in a scope of its own) */
     var loadFavicon: suspend (url: String) -> Bitmap? = { FaviconsPool.get(it) }
+    /** What is known of a page besides the history */
+    enum class Mark { OPEN_TAB, BOOKMARK }
+    var loadMark: suspend (url: String) -> Mark? = { null }
     /** The chosen row changed (-1: none) */
     var onHighlightChanged: ((index: Int) -> Unit)? = null
 
@@ -59,7 +65,7 @@ class AddressSuggestionsView @JvmOverloads constructor(
     var highlighted = -1
         private set
 
-    private val markColor = context.themeColor(R.attr.tbColorDsControlSelected)
+    private val markColor = context.getColor(R.color.look_mark)
     private val iconTint = ColorStateList.valueOf(context.themeColor(R.attr.tbColorDsIcon))
     private val holders = ArrayList<Holder>()
 
@@ -68,6 +74,10 @@ class AddressSuggestionsView @JvmOverloads constructor(
         val title: TextView = view.findViewById(R.id.tvTitle)
         val caption: TextView = view.findViewById(R.id.tvCaption)
         val fill: ImageButton = view.findViewById(R.id.ibFill)
+        val search: ImageView? = view.findViewById(R.id.ivSearch)
+        val openTab: View? = view.findViewById(R.id.tvOpenTab)
+        val bookmark: View? = view.findViewById(R.id.ivBookmark)
+        var markJob: Job? = null
         var row: Row? = null
         /** The page whose favicon the icon shows (or waits for) */
         var url: String? = null
@@ -79,9 +89,26 @@ class AddressSuggestionsView @JvmOverloads constructor(
 
         fun bind(row: Row) {
             this.row = row
+            search?.isVisible = row is Row.Search
+            icon.isVisible = row is Row.Page || search == null
+            showMark(row)
             when (row) {
                 is Row.Page -> bind(row)
                 is Row.Search -> bind(row)
+            }
+        }
+
+        private fun showMark(row: Row) {
+            markJob?.cancel()
+            if (openTab == null || bookmark == null) return
+            openTab.isVisible = false
+            bookmark.isVisible = false
+            if (row !is Row.Page) return
+            val activity = context as? AppCompatActivity ?: return
+            markJob = activity.lifecycleScope.launch {
+                val mark = loadMark(row.url)
+                openTab.isVisible = mark == Mark.OPEN_TAB
+                bookmark.isVisible = mark == Mark.BOOKMARK
             }
         }
 
@@ -102,14 +129,13 @@ class AddressSuggestionsView @JvmOverloads constructor(
             if (url == row.url) return
             url = row.url
             ImageViewCompat.setImageTintList(icon, iconTint)
-            icon.setImageResource(R.drawable.ic_not_available)
+            icon.setImageResource(R.drawable.ic_globe)
             val activity = context as? AppCompatActivity ?: return
             activity.lifecycleScope.launch {
                 val favicon = loadFavicon(row.url) ?: return@launch
                 //the row may show another url by now
                 if (url != row.url) return@launch
-                ImageViewCompat.setImageTintList(icon, null)
-                icon.setImageBitmap(favicon)
+                icon.setSiteIcon(favicon)
             }
         }
     }

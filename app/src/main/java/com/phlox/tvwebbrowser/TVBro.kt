@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.phlox.tvwebbrowser.browser.NetworkSetup
 import com.phlox.tvwebbrowser.browser.sitefilter.AppSiteFilter
 import com.phlox.tvwebbrowser.webengine.webview.WebViewProfiles
+import com.phlox.tvwebbrowser.webengine.webview.WebViewWarmer
 import com.phlox.tvwebbrowser.browser.adblock.AppEngineAdBlocker
 import com.phlox.tvwebbrowser.browser.search.DefaultSearchEngine
 import com.phlox.tvwebbrowser.webengine.EnginePageZooms
@@ -152,6 +153,12 @@ class TVBro : Application(), Application.ActivityLifecycleCallbacks {
         //the app itself does not ask a site of the lists for its icon (one only not allowed yet keeps its icon on the
         //home page)
         FaviconsPool.isBlocked = { host -> siteFilter.check(Uri.parse("https://$host/"), true, null)?.category != null }
+    }
+
+    /** Готовит браузер, пока его окна ещё нет (см. WarmService) */
+    fun warmUp() {
+        startBrowser()
+        WebViewWarmer.start(this)
     }
 
     /**

@@ -31,6 +31,7 @@ class PopupMenuView @JvmOverloads constructor(
     private val defaultWidth = resources.getDimensionPixelSize(R.dimen.ds_bookmark_menu_width)
     /** The anchor is selected while the menu is open */
     private var activatedAnchor: View? = null
+    private var onClosed: (() -> Unit)? = null
 
     init {
         vb.svMenu.clipToOutline = true
@@ -43,9 +44,12 @@ class PopupMenuView @JvmOverloads constructor(
      * @param width the width of the menu, the one of the menus of the panels if not given
      * @param activateAnchor the anchor is selected (activated) while the menu is open
      * @param focusIndex the row that gets the focus
+     * @param onClosed called when the menu is closed, before the action of the chosen row
      */
     fun show(anchor: View, items: List<Item>, alignEnd: Boolean, endAlignTo: View = anchor, gap: Int = 0,
-             @DimenRes width: Int? = null, activateAnchor: Boolean = false, focusIndex: Int = 0) {
+             @DimenRes width: Int? = null, activateAnchor: Boolean = false, focusIndex: Int = 0,
+             onClosed: (() -> Unit)? = null) {
+        this.onClosed = onClosed
         val inflater = LayoutInflater.from(context)
         vb.llMenu.removeAllViews()
         var focusRow: View? = null
@@ -97,6 +101,9 @@ class PopupMenuView @JvmOverloads constructor(
     override fun onHidden() {
         activatedAnchor?.isActivated = false
         activatedAnchor = null
+        val closed = onClosed
+        onClosed = null
+        closed?.invoke()
     }
 
     companion object {

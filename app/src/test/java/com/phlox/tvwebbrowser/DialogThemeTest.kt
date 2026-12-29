@@ -59,7 +59,7 @@ class DialogThemeTest {
         assertEquals(ink, dialog.findViewById<TextView>(android.R.id.message)!!.currentTextColor)
         assertEquals(ink, dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.currentTextColor)
         for (button in listOf(dialog.getButton(AlertDialog.BUTTON_POSITIVE), dialog.getButton(AlertDialog.BUTTON_NEGATIVE))) {
-            assertEquals(ink, button.currentTextColor)
+            assertEquals(ink, button.textColors.defaultColor)
             assertFalse(button.isAllCaps)
         }
     }

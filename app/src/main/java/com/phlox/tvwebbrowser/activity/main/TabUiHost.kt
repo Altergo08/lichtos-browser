@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
 import android.view.Gravity
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -17,6 +18,8 @@ import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +28,7 @@ import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.TVBro
 import com.phlox.tvwebbrowser.activity.main.dialogs.favorites.FavoriteEditorDialog
+import com.phlox.tvwebbrowser.activity.main.view.PopupMenuView
 import com.phlox.tvwebbrowser.browser.BrowserController
 import com.phlox.tvwebbrowser.model.BrowserTab
 import com.phlox.tvwebbrowser.model.FavoriteItem
@@ -118,6 +122,8 @@ class TabUiHost(
             baseUri: String?, linkUri: String?, srcUri: String?,
             title: String?, altText: String?, textContent: String?, x: Int, y: Int
         )
+        /** Shows the menu at a point of the [tabsContainer]; false when the screen has no menu of its own */
+        fun showLinkMenu(items: List<PopupMenuView.Item>, x: Int, y: Int): Boolean
         /** The engine shows or hides its fullscreen view (the system bars are already handled) */
         fun onFullscreenChanged(fullscreen: Boolean)
         fun onPageScrolled(scrollY: Int, dy: Int)
@@ -268,28 +274,34 @@ class TabUiHost(
         }
         val url = s
         val isHTTPUrl = url != null && (url.startsWith("http://") || url.startsWith("https://"))
+        val items = ArrayList<PopupMenuView.Item>()
+        fun add(@DrawableRes icon: Int, @StringRes label: Int, action: () -> Unit) {
+            items += PopupMenuView.Item(icon, activity.getString(label), action = action)
+        }
+        if (url != null && isHTTPUrl) {
+            add(R.drawable.ic_new_tab, R.string.open_in_new_tab) { screen.openInNewTabAfterCurrent(url) }
+            add(R.drawable.ic_popups, R.string.open_in_external_application) { onOpenInExternalAppRequested(url) }
+        }
+        if (url != null) add(R.drawable.ic_link, R.string.copy_link) { onCopyTextToClipboardRequested(url) }
+        if (url != null && isHTTPUrl) add(R.drawable.ic_downloads, R.string.download) {
+            onDownloadRequested(
+                DownloadRequest.forLink(url, tab.url, tab.webEngine.userAgentString, tab.webEngine.getCookies(url)))
+        }
+        if (url != null) add(R.drawable.ic_share, R.string.share_url) { onShareUrlRequested(url) }
+        add(R.drawable.ic_refresh, R.string.refresh_page) { tab.webEngine.reload() }
+        if (!screen.showLinkMenu(items, x, y)) showSystemMenu(items, x, y)
+    }
+
+    private fun showSystemMenu(items: List<PopupMenuView.Item>, x: Int, y: Int) {
         val container = screen.tabsContainer
         val anchor = View(activity)
         val lp = FrameLayout.LayoutParams(1, 1)
         lp.setMargins(x, y, 0, 0)
         container.addView(anchor, lp)
         PopupMenu(activity, anchor, Gravity.BOTTOM).also {
-            it.inflate(R.menu.menu_link)
-            it.menu.findItem(R.id.miOpenInNewTab).isVisible = isHTTPUrl
-            it.menu.findItem(R.id.miOpenInExternalApp).isVisible = isHTTPUrl
-            it.menu.findItem(R.id.miDownload).isVisible = isHTTPUrl
-            it.menu.findItem(R.id.miCopyToClipboard).isVisible = url != null
-            it.menu.findItem(R.id.miShare).isVisible = url != null
+            for ((i, item) in items.withIndex()) it.menu.add(Menu.NONE, i, i, item.label)
             it.setOnMenuItemClickListener { menuItem ->
-                when (menuItem.itemId) {
-                    R.id.miRefreshPage -> tab.webEngine.reload()
-                    R.id.miOpenInNewTab -> screen.openInNewTabAfterCurrent(url!!)
-                    R.id.miOpenInExternalApp -> onOpenInExternalAppRequested(url!!)
-                    R.id.miDownload -> onDownloadRequested(
-                        DownloadRequest.forLink(url!!, tab.url, tab.webEngine.userAgentString, tab.webEngine.getCookies(url)))
-                    R.id.miCopyToClipboard -> onCopyTextToClipboardRequested(url!!)
-                    R.id.miShare -> onShareUrlRequested(url!!)
-                }
+                items[menuItem.itemId].action()
                 true
             }
 

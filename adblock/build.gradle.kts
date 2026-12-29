@@ -15,6 +15,8 @@ android {
             // -PadblockOracle=<file>: the decisions of another ad blocker for OracleComparisonTest
             (project.findProperty("adblockOracle") as String?)?.let { test.systemProperty("adblock.oracle", it) }
             test.testLogging.showStandardStreams = project.hasProperty("adblockLists")
+            // -PadblockReady=<файл>: собрать из списков -PadblockLists готовый фильтр для программы (ReadyEngineTest)
+            (project.findProperty("adblockReady") as String?)?.let { test.systemProperty("adblock.ready", it) }
             // -PupdatePsl: compile psl/public_suffix_list.dat into the asset adblock/psl.txt (PublicSuffixListTest)
             if (project.hasProperty("updatePsl")) test.systemProperty("adblock.updatePsl", "true")
         }

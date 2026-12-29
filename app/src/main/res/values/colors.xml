@@ -42,8 +42,8 @@
     <color name="ds_line">#CFDEEE</color>
     <color name="ds_line_strong">#C2D2E3</color>
     <color name="ds_divider">#E0E0E0</color>
-    <color name="ds_focus">#A5D0FF</color>
-    <color name="ds_selected">#5FACFF</color>
+    <color name="ds_focus">@color/look_lilac</color>
+    <color name="ds_selected">@color/look_accent</color>
     <color name="ds_ink">#4F4F4F</color>
     <color name="ds_ink_faint">#BDBDBD</color>
     <color name="ds_icon">#60768E</color>
@@ -55,22 +55,22 @@
     The dark values of the tokens that differ, also in the light theme: the overlays of the players over a video
     (ThemeOverlay.TVBro.Video) and the night theme (values-night) take them
     -->
-    <color name="ds_dark_bg_page">#343A3C</color>
-    <color name="ds_dark_bg_chrome">#272727</color>
-    <color name="ds_dark_surface">#1B1B1B</color>
-    <color name="ds_dark_surface_focused">#343A3C</color>
-    <color name="ds_dark_tab">#272727</color>
-    <color name="ds_dark_menu">#2F2F2F</color>
-    <color name="ds_dark_control">#323940</color>
-    <color name="ds_dark_control_focused">#003E4F</color>
-    <color name="ds_dark_control_selected">#5A5A5A</color>
-    <color name="ds_dark_line">#4E4E4E</color>
-    <color name="ds_dark_line_strong">#5A5A5A</color>
-    <color name="ds_dark_divider">#343A3C</color>
-    <color name="ds_dark_ink">#F8F9FA</color>
-    <color name="ds_dark_ink_faint">#BBBBBB</color>
+    <color name="ds_dark_bg_page">#000000</color>
+    <color name="ds_dark_bg_chrome">#0B0916</color>
+    <color name="ds_dark_surface">#181428</color>
+    <color name="ds_dark_surface_focused">@color/look_focus</color>
+    <color name="ds_dark_tab">@color/look_tab</color>
+    <color name="ds_dark_menu">#181428</color>
+    <color name="ds_dark_control">@color/look_fill</color>
+    <color name="ds_dark_control_focused">@color/look_focus</color>
+    <color name="ds_dark_control_selected">@color/look_selected</color>
+    <color name="ds_dark_line">@color/look_line</color>
+    <color name="ds_dark_line_strong">@color/look_line</color>
+    <color name="ds_dark_divider">@color/look_line</color>
+    <color name="ds_dark_ink">#FFFFFF</color>
+    <color name="ds_dark_ink_faint">#A9A3C4</color>
     <color name="ds_dark_icon">#FDFDFD</color>
-    <color name="ds_dark_on_badge">#1B1B1B</color>
+    <color name="ds_dark_on_badge">#161327</color>
     <color name="ds_dark_danger">#FF8A80</color>
     <!-- The video under the overlays: dimmed under a spinner (45%) and an error (60%), the gradient under the seek bar -->
     <color name="ds_video_dim">#73000000</color>
@@ -79,4 +79,36 @@
     <color name="ds_video_scrim_bottom">#E0000000</color>
     <!-- the ring of the spinner over a video, under its arc -->
     <color name="ds_video_spinner_track">#38FFFFFF</color>
+    <!-- Вид LichtOS: чёрный фон со светом снизу, сиреневое свечение вокруг выбранного -->
+    <color name="look_white">#FFFFFF</color>
+    <color name="look_focus">#E9E2FF</color>
+    <color name="look_focus_ink">#17122B</color>
+    <color name="look_focus_ink_soft">#6B6485</color>
+    <color name="look_deep">#181428</color>
+    <color name="look_mid">#241D40</color>
+    <color name="look_mid_incognito">#262B36</color>
+    <color name="look_field">#0F0C1C</color>
+    <color name="look_line">#1FFFFFFF</color>
+    <color name="look_fill">#14FFFFFF</color>
+    <color name="look_row">#1FA99BFF</color>
+    <color name="look_tab">#1AA99BFF</color>
+    <color name="look_tile">#241D40</color>
+    <color name="look_selected">#3A2F66</color>
+    <color name="look_soft">#B9B2D0</color>
+    <color name="look_mute">#9AA3BD</color>
+    <color name="look_icon_rest">#E9E4F6</color>
+    <color name="look_accent">#8F7BFF</color>
+    <color name="look_mark">#738F7BFF</color>
+    <color name="look_wave_rest">#2EFFFFFF</color>
+    <color name="look_wave_rest_focused">#33221A44</color>
+    <color name="look_lilac">#C9B8FF</color>
+    <color name="look_sky">#8FE3FF</color>
+    <color name="look_blue">#9ECBFF</color>
+    <color name="look_amber">#FFD27A</color>
+    <color name="look_green">#A8E6A1</color>
+    <color name="look_pink">#FF9DB5</color>
+    <color name="look_orange">#FFB38A</color>
+    <color name="look_grey">#DCD6EE</color>
+    <color name="look_danger">#FF9A93</color>
+    <color name="look_dim">#B807050F</color>
 </resources>

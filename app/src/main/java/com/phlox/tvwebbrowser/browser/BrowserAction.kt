@@ -48,6 +48,8 @@ enum class BrowserAction(val id: String, @StringRes val titleResId: Int, @Drawab
     HISTORY("history", R.string.history, R.drawable.ic_history),
     SEND_TO_TV("send_to_tv", R.string.send_title, R.drawable.ic_devices),
     SETTINGS("settings", R.string.settings, R.drawable.ic_settings),
+    /** Открывает и закрывает панель; только с кнопки пульта, на самой панели ей делать нечего */
+    MENU("menu", R.string.menu),
     /**
      * The other profile: the main one (behind the PIN) in the kids profile, the kids one in the main one; shells name it
      * after that profile, this title and icon are those of the main one

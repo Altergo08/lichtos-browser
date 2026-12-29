@@ -37,35 +37,34 @@ class BarLayoutEditorTest {
 
     @Test
     fun theRowsShowTheSectionsInOrder() {
-        assertEquals(Row.CloseButton(true), rows.first())
+        assertEquals(Row.CloseButton(false), rows.first())
         assertEquals(listOf(Section.START, Section.END, Section.MENU, Section.HIDDEN),
             rows.filterIsInstance<Row.Header>().map { it.section })
-        assertEquals(Row.Header(Section.START, 7), rows[1])
+        assertEquals(Row.Header(Section.START, 6), rows[1])
         assertEquals(BarLayout.DEFAULT.start, items(Section.START))
         assertEquals(BarLayout.DEFAULT.end, items(Section.END))
         assertEquals(BarLayout.DEFAULT.menu, items(Section.MENU))
         //not shown: what can be placed and is nowhere, in the order of the actions
         val hidden = items(Section.HIDDEN)
-        assertTrue(PAGE_UP in hidden && CLOSE_TAB in hidden && PLAY_PAUSE in hidden)
-        assertFalse(STOP_LOADING in hidden || SITE_SETTINGS in hidden || VOICE_SEARCH in hidden || CLOSE_APP in hidden ||
-            CLICK in hidden)
+        assertTrue(PAGE_UP in hidden && CLOSE_TAB in hidden && PLAY_PAUSE in hidden && CLOSE_APP in hidden)
+        assertFalse(STOP_LOADING in hidden || SITE_SETTINGS in hidden || VOICE_SEARCH in hidden || CLICK in hidden)
         assertEquals(hidden.sortedBy { it.ordinal }, hidden)
         assertEquals(rows.size, rows.map { it.id }.toSet().size)
     }
 
     @Test
     fun aPickedRowMovesWithinItsSectionThenIntoTheNext() {
-        editor.pick(REFRESH_PAGE)
-        assertTrue(items(Section.START).let { REFRESH_PAGE in it } && rows.any { it is Row.Item && it.picked })
+        editor.pick(NAVIGATE_HOME)
+        assertTrue(items(Section.START).let { NAVIGATE_HOME in it } && rows.any { it is Row.Item && it.picked })
         assertTrue(editor.move(down = true))
         //the first of the buttons after the address
-        assertEquals(listOf(NAVIGATE_BACK, NAVIGATE_FORWARD), editor.layout.start)
-        assertEquals(REFRESH_PAGE, editor.layout.end.first())
+        assertEquals(listOf(NAVIGATE_BACK, NAVIGATE_FORWARD, REFRESH_PAGE), editor.layout.start)
+        assertEquals(NAVIGATE_HOME, editor.layout.end.first())
         assertTrue(editor.move(down = false))
         //back at the end of the section above
-        assertEquals(listOf(NAVIGATE_BACK, NAVIGATE_FORWARD, REFRESH_PAGE), editor.layout.start)
+        assertEquals(listOf(NAVIGATE_BACK, NAVIGATE_FORWARD, REFRESH_PAGE, NAVIGATE_HOME), editor.layout.start)
         assertTrue(editor.move(down = false))
-        assertEquals(listOf(NAVIGATE_BACK, REFRESH_PAGE, NAVIGATE_FORWARD), editor.layout.start)
+        assertEquals(listOf(NAVIGATE_BACK, NAVIGATE_FORWARD, NAVIGATE_HOME, REFRESH_PAGE), editor.layout.start)
         editor.drop()
         assertNull(editor.picked)
         assertFalse(editor.move(down = true))
@@ -87,8 +86,9 @@ class BarLayoutEditorTest {
     /** The bar is full: actions from elsewhere pass it by, its own buttons still move between its groups */
     @Test
     fun aFullBarTakesNoMoreButtons() {
-        editor.moveTo(HISTORY, Section.END)
-        editor.moveTo(NAVIGATE_HOME, Section.START)
+        editor.moveTo(BOOKMARKS, Section.END)
+        editor.moveTo(PAGE_VIDEOS, Section.END)
+        editor.moveTo(INCOGNITO, Section.START)
         assertEquals(BarLayout.MAX_BAR_BUTTONS, editor.layout.start.size + editor.layout.end.size)
         assertFalse(editor.accepts(Section.END, SETTINGS))
         assertTrue(editor.accepts(Section.START, HISTORY))
@@ -103,7 +103,7 @@ class BarLayoutEditorTest {
         assertFalse(editor.accepts(Section.HIDDEN, SETTINGS))
         editor.moveTo(SETTINGS, Section.HIDDEN)
         assertTrue(SETTINGS in editor.layout.menu)
-        editor.moveTo(SEND_TO_TV, Section.HIDDEN)
+        editor.moveTo(FIND_IN_PAGE, Section.HIDDEN)
         editor.pick(SETTINGS)
         repeat(30) { editor.move(down = true) }
         assertEquals(SETTINGS, editor.layout.menu.last())
@@ -112,6 +112,7 @@ class BarLayoutEditorTest {
     /** Without the close button Close app is a row of ⋮, so it does not vanish */
     @Test
     fun theCloseButtonGoesToTheMenu() {
+        editor.toggleCloseButton()
         editor.toggleCloseButton()
         assertEquals(Row.CloseButton(false), rows.first())
         assertEquals(CLOSE_APP, editor.layout.menu.last())
@@ -126,15 +127,14 @@ class BarLayoutEditorTest {
     /** The default is kept as nothing: back to it by moves or by Reset */
     @Test
     fun theDefaultIsKeptAsNothing() {
-        editor.moveTo(HISTORY, Section.END)
+        editor.moveTo(BOOKMARKS, Section.END)
         assertTrue(store.text != null)
-        editor.moveTo(HISTORY, Section.MENU)
-        editor.pick(HISTORY)
-        //back to its place: after Find in page
-        while (editor.layout.menu.indexOf(HISTORY) > BarLayout.DEFAULT.menu.indexOf(HISTORY)) editor.move(down = false)
+        editor.moveTo(BOOKMARKS, Section.MENU)
+        editor.pick(BOOKMARKS)
+        while (editor.layout.menu.indexOf(BOOKMARKS) > BarLayout.DEFAULT.menu.indexOf(BOOKMARKS)) editor.move(down = false)
         assertEquals(BarLayout.DEFAULT, editor.layout)
         assertNull(store.text)
-        editor.moveTo(INCOGNITO, Section.HIDDEN)
+        editor.moveTo(DOWNLOADS, Section.HIDDEN)
         editor.reset()
         assertNull(store.text)
         assertEquals(BarLayout.DEFAULT, editor.layout)

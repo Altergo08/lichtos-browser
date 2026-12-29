@@ -28,7 +28,7 @@ object LoadErrorPage {
             "url" to (url ?: ""),
             "retry" to context.getString(
                 if (kind == LoadErrorKind.CRASHED) R.string.error_page_reload else R.string.error_page_try_again),
-            "back" to context.getString(if (kind.leadsBack) R.string.back_to_safety else R.string.error_page_back),
+            "back" to context.getString(if (kind.leadsBack) R.string.back_to_safety else R.string.error_page_home),
             "homeUrl" to Config.HOME_PAGE_URL
         ))
     }

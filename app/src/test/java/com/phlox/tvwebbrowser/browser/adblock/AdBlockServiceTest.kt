@@ -1,6 +1,7 @@
 package com.phlox.tvwebbrowser.browser.adblock
 
 import com.phlox.tvwebbrowser.AppContext
+import com.phlox.tvwebbrowser.adblock.FilterCompiler
 import com.phlox.tvwebbrowser.adblock.MatchResult
 import com.phlox.tvwebbrowser.adblock.ResourceType
 import com.phlox.tvwebbrowser.adblock.psl.PublicSuffixList
@@ -213,6 +214,60 @@ class AdBlockServiceTest {
         val s = started()
         assertFalse(s.update(force = false))
         assertFalse(s.blocks("https://ads.example.net/a.js"))
+        assertTrue(s.blocks("https://tracker.example.org/t.js"))
+    }
+
+    private val ruAdList = FilterListCatalog.find("ruadlist")!!.url
+
+    /** Программа с вложенным фильтром; русский язык, потому что фильтр собран и из русского списка */
+    private fun withBuiltIn(): AdBlockService {
+        val file = File(temp.root, "ready.bin")
+        if (!file.exists()) FilterCompiler().apply { addList(sequenceOf("||ready.example.net^")) }.build(psl).writeTo(file)
+        return AdBlockService(dir, scope, AppContext.provideConfig(), { psl }, fetcher, { time }, "ru",
+            builtIn = { file.inputStream() }).also { runBlocking { it.initialize() } }
+    }
+
+    private fun builtInIsOld() {
+        time = System.currentTimeMillis() + 8 * 24 * 3600_000L
+    }
+
+    @Test
+    fun theBuiltInEngineBlocksBeforeAnyDownload() = runBlocking {
+        time = System.currentTimeMillis()
+        val s = withBuiltIn()
+        assertTrue(s.blocks("https://ready.example.net/a.js"))
+        assertTrue(s.update(force = false))
+        assertTrue("a fresh one needs no download", fetcher.fetched.isEmpty())
+    }
+
+    @Test
+    fun theListsReplaceAnOldBuiltInEngine() = runBlocking {
+        fetcher.lists[ruAdList] = "||ru.example.net^\n"
+        builtInIsOld()
+        val s = withBuiltIn()
+        assertTrue(s.update(force = false))
+        assertFalse(s.blocks("https://ready.example.net/a.js"))
+        assertTrue(s.blocks("https://ru.example.net/a.js"))
+        assertTrue("after a restart too", withBuiltIn().blocks("https://ru.example.net/a.js"))
+    }
+
+    @Test
+    fun theBuiltInEngineStaysUntilAllListsAreDownloaded() = runBlocking {
+        fetcher.failing += ruAdList
+        builtInIsOld()
+        val s = withBuiltIn()
+        assertFalse(s.update(force = false))
+        assertTrue(s.blocks("https://ready.example.net/a.js"))
+        assertTrue("after a restart too", withBuiltIn().blocks("https://ready.example.net/a.js"))
+    }
+
+    @Test
+    fun aChangeOfTheListsDownloadsThemInsteadOfTheBuiltInEngine() = runBlocking {
+        time = System.currentTimeMillis()
+        val s = withBuiltIn()
+        s.setListEnabled("ruadlist", false).join()
+        assertFalse(s.blocks("https://ready.example.net/a.js"))
+        assertTrue(s.blocks("https://ads.example.net/a.js"))
         assertTrue(s.blocks("https://tracker.example.org/t.js"))
     }
 

@@ -6,13 +6,15 @@
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_weight="1"
-    android:orientation="vertical">
+    android:orientation="vertical"
+        android:duplicateParentState="true">
 
   <LinearLayout
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:orientation="horizontal"
-      android:gravity="center_vertical">
+      android:gravity="center_vertical"
+        android:duplicateParentState="true">
 
     <TextView
         style="@style/Widget.TVBro.Text.SettingsTitle"
@@ -21,14 +23,16 @@
         android:layout_height="wrap_content"
         android:maxLines="2"
         android:ellipsize="end"
-        tools:text="Theme" />
+        tools:text="Theme"
+        android:duplicateParentState="true" />
 
     <TextView
         style="@style/Widget.TVBro.Text.SettingsTag"
         android:id="@+id/tvTag"
         android:layout_marginStart="@dimen/ds_settings_tag_gap"
         android:text="@string/settings_after_restart"
-        android:visibility="gone" />
+        android:visibility="gone"
+        android:duplicateParentState="true" />
   </LinearLayout>
 
   <TextView
@@ -39,5 +43,6 @@
       android:layout_marginTop="@dimen/ds_settings_summary_gap"
       android:visibility="gone"
       tools:text="System follows the night mode of the device"
-      tools:visibility="visible" />
+      tools:visibility="visible"
+        android:duplicateParentState="true" />
 </LinearLayout>

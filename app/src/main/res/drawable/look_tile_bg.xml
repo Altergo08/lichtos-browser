@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Большая плитка: сайт на стартовой, страница, карточка вкладки -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+    <layer-list android:paddingMode="stack">
+        <item android:left="-59dp" android:top="-59dp" android:right="-59dp" android:bottom="-59dp" android:drawable="@drawable/ds_glow_card" />
+        <item><shape android:shape="rectangle"><corners android:radius="@dimen/look_radius_tile" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
+    </item>
+    <item android:state_hovered="true">
+    <layer-list android:paddingMode="stack">
+        <item android:left="-59dp" android:top="-59dp" android:right="-59dp" android:bottom="-59dp" android:drawable="@drawable/ds_glow_card" />
+        <item><shape android:shape="rectangle"><corners android:radius="@dimen/look_radius_tile" /><solid android:color="@color/look_focus" /></shape></item>
+    </layer-list>
+    </item>
+    <item>
+    <shape android:shape="rectangle"><corners android:radius="@dimen/look_radius_tile" /><solid android:color="@color/look_tile" /></shape>
+    </item>
+</selector>

@@ -32,7 +32,8 @@ player.
     <ImageView
         style="@style/Widget.TVBro.DownloadIcon"
         android:id="@+id/ivIcon"
-        android:src="@drawable/ic_video" />
+        android:src="@drawable/ic_video"
+        android:duplicateParentState="true" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -41,7 +42,8 @@ player.
         android:paddingTop="@dimen/ds_bookmark_row_text_padding"
         android:paddingBottom="@dimen/ds_bookmark_row_text_padding"
         android:layout_marginStart="@dimen/ds_space_icon_text"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:duplicateParentState="true">
 
       <TextView
           style="@style/Widget.TVBro.Text.MenuItem"
@@ -52,7 +54,8 @@ player.
           android:textColor="?attr/tbColorDsInk"
           android:singleLine="true"
           android:ellipsize="end"
-          tools:text="Big Buck Bunny" />
+          tools:text="Big Buck Bunny"
+        android:duplicateParentState="true" />
 
       <TextView
           style="@style/Widget.TVBro.Text.MenuCaption"
@@ -62,7 +65,8 @@ player.
           android:textColor="?attr/tbColorDsInk"
           android:singleLine="true"
           android:ellipsize="end"
-          tools:text="HLS · cdn.example.com · 1920×1080 · 9:56" />
+          tools:text="HLS · cdn.example.com · 1920×1080 · 9:56"
+        android:duplicateParentState="true" />
     </LinearLayout>
 
     <!-- the video plays in the page now -->
@@ -79,7 +83,8 @@ player.
         android:ellipsize="end"
         android:text="@string/playing_on_page"
         android:visibility="gone"
-        tools:visibility="visible" />
+        tools:visibility="visible"
+        android:duplicateParentState="true" />
   </LinearLayout>
 
   <ImageButton

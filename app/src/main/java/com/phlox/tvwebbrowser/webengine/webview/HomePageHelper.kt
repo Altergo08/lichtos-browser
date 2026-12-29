@@ -2,10 +2,12 @@ package com.phlox.tvwebbrowser.webengine.webview
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import android.util.Log
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import com.phlox.tvwebbrowser.Config
 import com.phlox.tvwebbrowser.singleton.FaviconsPool
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayOutputStream
@@ -30,10 +32,21 @@ object HomePageHelper {
                 return WebResourceResponse("image/png",
                     "utf-8", bytes.toByteArray().inputStream())
             } else {
-                return WebResourceResponse(null, null, 404, "Not Found", null, null)
+                return notFound()
             }
         }
         return null
+    }
+
+    fun notFound() = WebResourceResponse(null, null, 404, "Not Found", null, null)
+
+    fun isHome(page: Uri?): Boolean = page != null && page.toString().startsWith(Config.HOME_PAGE_URL, ignoreCase = true)
+
+    /** Файл домашней страницы внутри программы; null, если адрес не её */
+    fun assetPath(url: String): String? {
+        if (!url.startsWith(Config.HOME_PAGE_URL, ignoreCase = true)) return null
+        val file = url.substring(Config.HOME_PAGE_URL.length).substringBefore('?').substringBefore('#').trim('/')
+        return "pages/home/" + file.ifEmpty { "index.html" }
     }
 
     fun getWebResourceResponseFromAssets(context: Context, path: String): WebResourceResponse? {

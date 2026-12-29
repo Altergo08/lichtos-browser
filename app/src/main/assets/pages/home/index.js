@@ -96,17 +96,38 @@ function onSuggestionClicked(index) {
     window.location.href = url;
 }
 
+/** Пульт стоит на плитке: пусть браузер заранее соединится с её сайтом. Мимо проехали — не соединяется. */
+var prepareTimer = 0;
+function prepareSite(index) {
+    clearTimeout(prepareTimer);
+    if (!window.hasOwnProperty("TVBro") || !TVBro.prepareSite) return;
+    prepareTimer = setTimeout(function () {
+        var link = homePageLinksMode === "BOOKMARKS"
+            ? recommendationsToDisplay.find(function (b) { return b.order === index; }) : recommendationsToDisplay[index];
+        if (link) TVBro.prepareSite(link.dest_url ? link.dest_url : link.url);
+    }, 150);
+}
+
 function loadRecommendations() {
     return [
-        {"title": "Wikipedia - the free encyclopedia", "url":"https://www.wikipedia.org", "favicon": "https://ru.wikipedia.org/static/apple-touch/wikipedia.png"},
-        {"title": "Reddit - Dive into anything", "url":"https://www.reddit.com", "favicon": "https://www.redditstatic.com/desktop2x/img/favicon/apple-icon-120x120.png"},
-        {"title": "My Tuner", "url":"https://mytuner-radio.com/", "favicon": "https://static2.mytuner.mobi/static/icons/apple-touch-icon-120x120-precomposed.png"},
-        {"title": "Instagram", "url":"https://www.instagram.com"},
-        {"title": "IMDb", "url":"https://www.imdb.com/", "favicon": "https://m.media-amazon.com/images/G/01/imdb/images-ANDW73HA/favicon_iPhone_retina_180x180._CB1582158069_UX60_.png"},
-        {"title": "eBay", "url":"https://www.ebay.com/", "favicon": "https://www.ebay.com/apple-touch-icon.png"},
-        {"title": "Itch.io", "url":"https://itch.io/games/input-gamepad/platform-web", "favicon": "https://itch.io/static/images/itchio-square-144.png"},
-        {"title": "BBC News", "url":"https://www.bbc.com/news", "favicon": "https://www.bbc.com/apple-touch-icon-120x120-precomposed.png"}
+        {"title": "Википедия", "description": "ru.wikipedia.org", "url": "https://ru.wikipedia.org/", "favicon": "https://ru.wikipedia.org/static/apple-touch/wikipedia.png"},
+        {"title": "Погода", "description": "sinoptik.ua", "url": "https://sinoptik.ua/ru", "favicon": "https://sinoptik.ua/resources/icons/logo180-a26b.png"},
+        {"title": "Новости", "description": "Google Новости", "url": "https://news.google.com/home?hl=ru&gl=UA&ceid=UA:ru", "favicon": "https://www.gstatic.com/gnews/logo/google_news_192.png"},
+        {"title": "Карты", "description": "Google Карты", "url": "https://www.google.com/maps?hl=ru", "favicon": "https://www.gstatic.com/images/branding/productlogos/maps_2025/v1/web-96dp/logo_maps_2025_color_2x_web_96dp.png"},
+        {"title": "Переводчик", "description": "Google Переводчик", "url": "https://translate.google.com/?hl=ru", "favicon": "https://www.gstatic.com/translate/favicon.ico"},
+        {"title": "Радио", "description": "myTuner", "url": "https://mytuner-radio.com/ru/", "favicon": "https://static2.mytuner.mobi/static/icons/apple-touch-icon-144x144-precomposed.png"},
+        {"title": "Rozetka", "description": "rozetka.com.ua", "url": "https://rozetka.com.ua/", "favicon": "https://xl-static.rozetka.com.ua/assets/icons/apple-touch-icon.png"},
+        {"title": "OLX", "description": "olx.ua", "url": "https://www.olx.ua/", "favicon": "https://www.olx.ua/app/static/manifest/r/apple-touch-icon.png"}
     ];
+}
+
+/** Из адреса остаётся только имя сайта: целиком он на плитку не влезает */
+function siteOf(address) {
+    try {
+        return new URL(address).host.replace(/^www\./, "");
+    } catch (e) {
+        return address;
+    }
 }
 
 function renderLinks(mode, linksArray) {
@@ -159,7 +180,7 @@ function renderLinks(mode, linksArray) {
                 setIcon(icon, link.favicon, "");
                 //titles come from the pages: text, not markup
                 titleElement.textContent = link.title;
-                descriptionElement.textContent = link.description ? link.description : link.url;
+                descriptionElement.textContent = link.description ? link.description : siteOf(link.url);
             } else {
                 icon.dataset.pageUrl = "";
                 if (homePageLinksMode == "BOOKMARKS" && window.hasOwnProperty( "TVBro" )) {
@@ -196,7 +217,7 @@ function promptCustomSearchEngineUrl() {
     var searchEngineUrl = localStorage.getItem("search-engine-url");
     searchEngineUrl = searchEngineUrl ? searchEngineUrl : searchEngineUrlMap[engine];
 
-    return prompt("Enter search engine URL (with [query] as placeholder)", searchEngineUrl);
+    return prompt("Адрес поиска. Вместо [query] подставится запрос", searchEngineUrl);
 }
 
 function applySearchEngine(engine, searchEngineUrl, notifyTVBro) {
@@ -245,6 +266,14 @@ function hideVoiceSearchUI() {
 
 //initialization
 
+for (var t = 0; t < 8; t++) {
+    var tile = document.getElementById("tile").content.firstElementChild.cloneNode(true);
+    tile.firstElementChild.id = "sugg" + t;
+    document.getElementById("suggestions").appendChild(tile);
+}
+//у приставки нет микрофона
+hideVoiceSearchUI();
+
 var searchEngine = localStorage.getItem('search-engine') ? localStorage.getItem('search-engine') : "google";
 var searchEngineUrl = localStorage.getItem('search-engine-url') ? localStorage.getItem('search-engine-url') : searchEngineUrlMap[searchEngine];
 
@@ -254,6 +283,8 @@ for (var i = 0; i < 8; i++) {
     (function (index) {
         var suggElement = document.getElementById("sugg" + index);
         suggElement.parentElement.addEventListener("click", function () { onSuggestionClicked(index); });
+        suggElement.parentElement.addEventListener("mouseenter", function () { prepareSite(index); });
+        suggElement.parentElement.addEventListener("mouseleave", function () { clearTimeout(prepareTimer); });
         suggElement.getElementsByClassName("sugg-ico")[0].addEventListener("error", function (e) {
             onIcoLoadError(e.target);
         });
